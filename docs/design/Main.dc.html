@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>블로그 글 목록</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.theme{--bg:#f6f7f9;--surface:#ffffff;--text:#111827;--text-2:#374151;--text-3:#4b5563;--muted:#6b7280;--border:#e5e7eb;--border-strong:#d1d5db;--border-hover:#c9cfd8;--soft:#f3f4f6;--thumb:#eef0f3;--code-bg:#111827;--code-border:#111827;color-scheme:light;transition:background-color .2s,color .2s}
+.theme.dark{--bg:#0f1115;--surface:#171a21;--text:#e6e8eb;--text-2:#c9cdd4;--text-3:#a8aeb8;--muted:#8f96a2;--border:#262b35;--border-strong:#363c48;--border-hover:#444b59;--soft:#222630;--thumb:#20242c;--code-bg:#0b0d11;--code-border:#262b35;color-scheme:dark}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+.card{transition:border-color .15s, box-shadow .15s, transform .15s}
+.card:hover{border-color:var(--border-hover) !important;box-shadow:0 6px 20px rgba(17,24,39,.06);transform:translateY(-1px)}
+.cat:hover{background:var(--soft)}
+button{font-family:inherit;cursor:pointer}
+button:disabled{cursor:default;opacity:.4}
+input:focus{outline:2px solid var(--text-3);outline-offset:1px}
+</style>
+</helmet>
+<div class="theme {{ themeClass }}" style="min-height: 100vh; background: var(--bg); font-family: 'Noto Sans KR', system-ui, sans-serif; color: var(--text)">
+  <header style="background: var(--surface); border-bottom: 1px solid var(--border)">
+    <div style="max-width: 1360px; margin: 0 auto; padding: 0 32px; height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 16px">
+      <a href="Main.dc.html" style="font-size: 22px; font-weight: 800; letter-spacing: -0.02em">[블로그 이름]</a>
+      <nav aria-label="주 메뉴" style="display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500">
+        <a href="Main.dc.html" style="padding: 12px 14px; border-radius: 10px; color: var(--text)">글</a>
+        <a href="#about" style="padding: 12px 14px; border-radius: 10px; color: var(--text-3)">About</a>
+        <a href="https://github.com" aria-label="GitHub" style="display: flex; width: 44px; height: 44px; align-items: center; justify-content: center; border-radius: 10px; color: var(--text-3)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.51 2-5-2-7-2"></path></svg>
+        </a>
+        <button onClick="{{ toggleTheme }}" aria-label="{{ themeLabel }}" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text-2)">
+          <sc-if value="{{ dark }}" hint-placeholder-val="{{ false }}">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>
+          </sc-if>
+          <sc-if value="{{ light }}" hint-placeholder-val="{{ true }}">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>
+          </sc-if>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main style="max-width: 1360px; margin: 0 auto; padding: 40px 32px 64px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
+
+    <aside style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+      <section id="about" style="background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; align-items: center; gap: 14px">
+          <div style="width: 56px; height: 56px; border-radius: 50%; background: var(--border); display: flex; align-items: center; justify-content: center; color: var(--muted)">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <strong style="font-size: 17px">[이름]</strong>
+            <span style="font-size: 14px; color: var(--muted)">Backend Developer</span>
+          </div>
+        </div>
+        <p style="margin: 0; font-size: 14px; line-height: 1.65; color: var(--text-3)">Java와 Spring으로 서비스를 만들며 배운 것을 기록합니다.</p>
+        <div style="display: flex; gap: 8px">
+          <a href="https://github.com" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; height: 44px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; font-weight: 500; color: var(--text-2)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.51 2-5-2-7-2"></path></svg>
+            GitHub
+          </a>
+          <a href="mailto:you@example.com" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; height: 44px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; font-weight: 500; color: var(--text-2)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-10 6L2 7"></path></svg>
+            Email
+          </a>
+        </div>
+      </section>
+
+      <nav aria-label="카테고리" style="background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 4px">
+        <h2 style="margin: 0; padding: 4px 12px 10px; font-size: 13px; font-weight: 700; color: var(--muted); letter-spacing: 0.04em">카테고리</h2>
+        <sc-for list="{{ cats }}" as="c" hint-placeholder-count="7">
+          <button class="cat" onClick="{{ c.pick }}" aria-pressed="{{ c.active }}" style="display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; font-size: 15px; text-align: left; background: {{ c.bg }}; color: {{ c.fg }}; font-weight: {{ c.weight }}">
+            <span>{{ c.name }}</span>
+            <span style="font-size: 13px; color: {{ c.countFg }}">{{ c.count }}</span>
+          </button>
+        </sc-for>
+      </nav>
+    </aside>
+
+    <section style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <h1 style="margin: 0; font-size: 32px; font-weight: 800; letter-spacing: -0.02em">{{ catLabel }}</h1>
+          <p style="margin: 0; font-size: 15px; color: var(--muted)">{{ countLabel }}</p>
+        </div>
+        <label style="position: relative; flex: 0 1 320px; min-width: 220px; display: block">
+          <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">글 검색</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; left: 14px; top: 13px"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+          <input type="search" placeholder="제목, 내용 검색" onChange="{{ onSearch }}" style="width: 100%; box-sizing: border-box; height: 44px; padding: 0 14px 0 42px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface); font-family: inherit; font-size: 15px; color: var(--text)">
+        </label>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 16px">
+        <sc-for list="{{ posts }}" as="p" hint-placeholder-count="6">
+          <a class="card" href="Post.dc.html" style="display: flex; flex-wrap: wrap; align-items: center; gap: 24px; padding: 24px 28px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px">
+            <div style="flex: 999 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+              <div style="display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted)">
+                <span style="padding: 3px 10px; border-radius: 999px; background: var(--soft); color: var(--text-2); font-weight: 600; font-size: 12px">{{ p.cat }}</span>
+                <span>{{ p.date }}</span>
+              </div>
+              <h3 style="margin: 0; font-size: 20px; line-height: 1.45; font-weight: 700; letter-spacing: -0.01em">{{ p.title }}</h3>
+              <p style="margin: 0; font-size: 15px; line-height: 1.65; color: var(--text-3)">{{ p.summary }}</p>
+            </div>
+            <sc-if value="{{ p.thumb }}" hint-placeholder-val="{{ true }}">
+              <div style="flex: 0 1 200px; height: 124px; border-radius: 12px; background: var(--thumb); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--muted); font-size: 12px">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"></path></svg>
+                썸네일
+              </div>
+            </sc-if>
+          </a>
+        </sc-for>
+        <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 64px 24px; background: var(--surface); border: 1px dashed var(--border-strong); border-radius: 16px; text-align: center; color: var(--muted); font-size: 15px">검색 결과가 없습니다.</div>
+        </sc-if>
+      </div>
+
+      <sc-if value="{{ hasPages }}" hint-placeholder-val="{{ true }}">
+        <nav aria-label="페이지 이동" style="display: flex; justify-content: center; align-items: center; gap: 6px; padding-top: 16px">
+          <button onClick="{{ prev }}" disabled="{{ prevDisabled }}" aria-label="이전 페이지" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text-2)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+          </button>
+          <sc-for list="{{ pages }}" as="pg" hint-placeholder-count="4">
+            <button onClick="{{ pg.go }}" aria-current="{{ pg.current }}" aria-label="{{ pg.label }}" style="min-width: 44px; height: 44px; padding: 0 6px; border: 1px solid {{ pg.bd }}; border-radius: 10px; font-size: 15px; font-weight: {{ pg.weight }}; background: {{ pg.bg }}; color: {{ pg.fg }}">{{ pg.n }}</button>
+          </sc-for>
+          <button onClick="{{ next }}" disabled="{{ nextDisabled }}" aria-label="다음 페이지" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text-2)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+          </button>
+        </nav>
+      </sc-if>
+    </section>
+  </main>
+
+  <footer style="border-top: 1px solid var(--border); background: var(--surface)">
+    <div style="max-width: 1360px; margin: 0 auto; padding: 28px 32px; font-size: 13px; color: var(--muted)">© 2026 [이름]. Notion으로 작성하고 Next.js로 만들었습니다.</div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"accent":{"editor":"color","default":"#2563eb","options":["#2563eb","#0f766e","#7c3aed","#111827"]},"pageSize":{"editor":"int","default":6,"min":3,"max":12},"$preview":{"width":1440,"height":1760}}'>
+const POSTS = [
+  { date: '2026.12.02', cat: 'Spring', thumb: true, title: '@Transactional 전파 속성, 새 트랜잭션은 언제 열릴까', summary: 'REQUIRED와 REQUIRES_NEW의 차이를 테스트 코드로 확인하고, 같은 클래스 안에서 호출하면 프록시가 적용되지 않는 이유를 정리했다.' },
+  { date: '2026.11.27', cat: 'Database', thumb: false, title: 'MySQL 실행 계획부터 읽는 습관', summary: 'EXPLAIN 결과에서 type, key, rows를 보는 순서와 커버링 인덱스로 느린 조회 쿼리를 개선한 과정.' },
+  { date: '2026.11.21', cat: 'Backend', thumb: true, title: '외부 API 장애가 우리 서비스로 번지지 않게', summary: '타임아웃, 재시도, 서킷 브레이커를 어떤 순서로 적용해야 하는지 Resilience4j 설정과 함께 살펴본다.' },
+  { date: '2026.11.15', cat: 'Infra', thumb: false, title: 'GitHub Actions로 Spring Boot 배포 파이프라인 만들기', summary: '테스트, 이미지 빌드, 배포까지 하나의 워크플로로 묶고 시크릿을 안전하게 다루는 방법.' },
+  { date: '2026.11.08', cat: 'CS', thumb: false, title: '프로세스, 스레드, 그리고 가상 스레드', summary: '플랫폼 스레드와 가상 스레드가 블로킹 I/O를 처리하는 방식의 차이를 그림으로 정리했다.' },
+  { date: '2026.11.01', cat: '회고', thumb: true, title: '백엔드 3년 차 회고', summary: '처음 맡은 서비스 운영, 장애 대응, 그리고 앞으로 공부하고 싶은 것들.' },
+  { date: '2026.10.25', cat: 'Spring', thumb: false, title: 'JPA N+1 문제, fetch join과 EntityGraph 비교', summary: '연관 엔티티를 조회할 때 쿼리가 늘어나는 원인과 두 해결 방법의 장단점, 페이징과 함께 쓸 때의 주의점.' },
+  { date: '2026.10.18', cat: 'Database', thumb: true, title: 'Redis 캐시 전략: Cache-Aside와 Write-Through', summary: '캐시 갱신 시점에 따라 달라지는 정합성 문제와 TTL을 정하는 기준.' },
+  { date: '2026.10.11', cat: 'Backend', thumb: false, title: '멱등성 키로 중복 결제 요청 막기', summary: '네트워크 재시도로 같은 요청이 두 번 들어올 때 서버에서 안전하게 처리하는 방법.' },
+  { date: '2026.10.04', cat: 'Infra', thumb: false, title: 'Docker 멀티 스테이지 빌드로 이미지 줄이기', summary: '빌드 도구와 실행 환경을 분리해 배포 이미지를 가볍게 만드는 Dockerfile 작성법.' },
+  { date: '2026.09.27', cat: 'CS', thumb: true, title: 'HTTP/1.1, HTTP/2, HTTP/3는 무엇이 달라졌나', summary: '연결 재사용, 멀티플렉싱, QUIC까지 프로토콜이 바뀌어 온 이유를 따라가 본다.' },
+  { date: '2026.09.20', cat: 'Spring', thumb: false, title: 'Spring Security 필터 체인 동작 순서', summary: '요청이 컨트롤러에 닿기 전까지 거치는 필터들과 커스텀 필터를 끼워 넣을 위치.' },
+  { date: '2026.09.13', cat: 'Backend', thumb: false, title: 'MDC로 요청 단위 로그 추적하기', summary: '여러 스레드에 흩어진 로그를 요청 ID 하나로 묶어 보는 설정과 비동기 작업에서 MDC를 전달하는 방법.' },
+  { date: '2026.09.06', cat: 'Database', thumb: false, title: '트랜잭션 격리 수준과 갱신 손실', summary: '동시에 같은 데이터를 수정할 때 생기는 문제를 재현하고 락으로 해결한 기록.' },
+  { date: '2026.08.30', cat: '회고', thumb: false, title: '사이드 프로젝트를 끝까지 해본 이야기', summary: '기획부터 배포까지 혼자 해보며 배운 점과 다음에는 다르게 할 것들.' },
+  { date: '2026.08.23', cat: 'Infra', thumb: true, title: 'Nginx 리버스 프록시 설정 정리', summary: 'upstream, 헤더 전달, 타임아웃 등 자주 만지는 설정을 한곳에 모았다.' },
+  { date: '2026.08.16', cat: 'Spring', thumb: false, title: '@Async와 스레드 풀 설정에서 놓치기 쉬운 것', summary: '기본 실행기를 그대로 쓰면 생기는 문제와 큐 크기, 거부 정책을 정하는 기준.' },
+  { date: '2026.08.09', cat: 'CS', thumb: false, title: 'B-Tree는 왜 데이터베이스 인덱스에 쓰일까', summary: '디스크 접근 횟수 관점에서 본 B-Tree의 구조와 B+Tree와의 차이.' },
+  { date: '2026.08.02', cat: 'Backend', thumb: true, title: 'Kafka 컨슈머 재처리와 DLQ 설계', summary: '처리에 실패한 메시지를 언제 다시 시도하고 언제 따로 모아둘지 정하는 방법.' },
+  { date: '2026.07.26', cat: 'Database', thumb: false, title: '커넥션 풀 크기는 어떻게 정할까', summary: 'HikariCP 설정값의 의미와 풀이 부족할 때 나타나는 증상.' }
+];
+const CATS = ['Backend', 'Spring', 'Database', 'Infra', 'CS', '회고'];
+
+const ACCENTS = { '#2563eb': '#60a5fa', '#0f766e': '#2dd4bf', '#7c3aed': '#a78bfa', '#111827': '#e6e8eb' };
+function themeVals(self) {
+  const accent = (self.props.accent ?? '#2563eb').toLowerCase();
+  const st = self.state || {};
+  const dark = st.dark ?? (self.props.dark ?? false);
+  const lightText = ACCENTS[accent] || accent;
+  const blackInDark = dark && accent === '#111827';
+  return {
+    dark, light: !dark,
+    themeClass: dark ? 'dark' : '',
+    themeLabel: dark ? '라이트 모드로 전환' : '다크 모드로 전환',
+    toggleTheme: () => self.setState({ dark: !dark }),
+    fill: blackInDark ? '#e6e8eb' : accent,
+    onFill: blackInDark ? '#111827' : '#ffffff',
+    accentText: dark ? lightText : accent,
+    accentSoft: dark ? lightText + '26' : accent + '14'
+  };
+}
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { cat: '전체', page: 1, q: '' };
+  }
+  renderVals() {
+    const t = themeVals(this);
+    const size = Math.max(1, this.props.pageSize ?? 6);
+    const { cat, q } = this.state;
+    const query = q.trim().toLowerCase();
+    const inCat = cat === '전체' ? POSTS : POSTS.filter((p) => p.cat === cat);
+    const filtered = query ? inCat.filter((p) => (p.title + ' ' + p.summary).toLowerCase().includes(query)) : inCat;
+    const totalPages = Math.max(1, Math.ceil(filtered.length / size));
+    const page = Math.min(this.state.page, totalPages);
+    const go = (n) => this.setState({ page: n });
+
+    const cats = ['전체'].concat(CATS).map((name) => {
+      const active = name === cat;
+      return {
+        name,
+        count: name === '전체' ? POSTS.length : POSTS.filter((p) => p.cat === name).length,
+        active,
+        bg: active ? t.fill : 'transparent',
+        fg: active ? t.onFill : 'var(--text-2)',
+        countFg: active ? t.onFill : 'var(--muted)',
+        weight: active ? 700 : 500,
+        pick: () => this.setState({ cat: name, page: 1 })
+      };
+    });
+
+    const pages = [];
+    for (let n = 1; n <= totalPages; n++) {
+      const on = n === page;
+      pages.push({
+        n,
+        label: n + '페이지',
+        current: on ? 'page' : undefined,
+        bg: on ? t.fill : 'var(--surface)',
+        fg: on ? t.onFill : 'var(--text-2)',
+        bd: on ? t.fill : 'var(--border)',
+        weight: on ? 700 : 500,
+        go: () => go(n)
+      });
+    }
+
+    return {
+      ...t,
+      cats,
+      catLabel: cat === '전체' ? '전체 글' : cat,
+      countLabel: query ? '“' + q.trim() + '” 검색 결과 ' + filtered.length + '개' : filtered.length + '개의 글',
+      posts: filtered.slice((page - 1) * size, page * size),
+      empty: filtered.length === 0,
+      hasPages: filtered.length > 0,
+      pages,
+      prevDisabled: page <= 1,
+      nextDisabled: page >= totalPages,
+      prev: () => go(Math.max(1, page - 1)),
+      next: () => go(Math.min(totalPages, page + 1)),
+      onSearch: (e) => this.setState({ q: e.target.value, page: 1 })
+    };
+  }
+}
+</script>
+</body>
+</html>

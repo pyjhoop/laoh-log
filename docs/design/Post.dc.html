@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>블로그 글 상세</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.theme{--bg:#f6f7f9;--surface:#ffffff;--text:#111827;--text-2:#374151;--text-3:#4b5563;--muted:#6b7280;--border:#e5e7eb;--border-strong:#d1d5db;--border-hover:#c9cfd8;--soft:#f3f4f6;--thumb:#eef0f3;--code-bg:#111827;--code-border:#111827;color-scheme:light;transition:background-color .2s,color .2s}
+.theme.dark{--bg:#0f1115;--surface:#171a21;--text:#e6e8eb;--text-2:#c9cdd4;--text-3:#a8aeb8;--muted:#8f96a2;--border:#262b35;--border-strong:#363c48;--border-hover:#444b59;--soft:#222630;--thumb:#20242c;--code-bg:#0b0d11;--code-border:#262b35;color-scheme:dark}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+.toc a:hover{color:var(--text)}
+.nav-card:hover{border-color:var(--border-hover) !important}
+html{scroll-behavior:smooth}
+</style>
+</helmet>
+<div class="theme {{ themeClass }}" style="min-height: 100vh; background: var(--bg); font-family: 'Noto Sans KR', system-ui, sans-serif; color: var(--text)">
+  <header style="background: var(--surface); border-bottom: 1px solid var(--border)">
+    <div style="max-width: 1360px; margin: 0 auto; padding: 0 32px; height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 16px">
+      <a href="Main.dc.html" style="font-size: 22px; font-weight: 800; letter-spacing: -0.02em">[블로그 이름]</a>
+      <nav aria-label="주 메뉴" style="display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500">
+        <a href="Main.dc.html" style="padding: 12px 14px; border-radius: 10px; color: var(--text)">글</a>
+        <a href="Main.dc.html#about" style="padding: 12px 14px; border-radius: 10px; color: var(--text-3)">About</a>
+        <button onClick="{{ toggleTheme }}" aria-label="{{ themeLabel }}" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text-2)">
+          <sc-if value="{{ dark }}" hint-placeholder-val="{{ false }}">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>
+          </sc-if>
+          <sc-if value="{{ light }}" hint-placeholder-val="{{ true }}">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>
+          </sc-if>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main style="max-width: 1360px; margin: 0 auto; padding: 40px 32px 64px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
+
+    <div style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+      <a href="Main.dc.html" style="display: inline-flex; align-self: flex-start; align-items: center; gap: 6px; min-height: 44px; font-size: 15px; color: var(--text-3)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+        목록으로
+      </a>
+
+      <article style="background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 56px clamp(24px, 6vw, 72px); display: flex; flex-direction: column; gap: 28px">
+        <div style="display: flex; flex-direction: column; gap: 16px">
+          <a href="Main.dc.html" style="align-self: flex-start; padding: 4px 12px; border-radius: 999px; background: {{ accentSoft }}; color: {{ accentText }}; font-weight: 700; font-size: 13px">Spring</a>
+          <h1 style="margin: 0; font-size: 38px; line-height: 1.35; font-weight: 800; letter-spacing: -0.025em">@Transactional 전파 속성, 새 트랜잭션은 언제 열릴까</h1>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 14px; color: var(--muted)">
+            <span style="display: flex; align-items: center; gap: 8px; color: var(--text-2); font-weight: 500">
+              <span style="width: 28px; height: 28px; border-radius: 50%; background: var(--border)"></span>
+              [이름]
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>2026.12.02</span>
+          </div>
+        </div>
+
+        <div style="height: 360px; border-radius: 14px; background: var(--thumb); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--muted); font-size: 14px">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"></path></svg>
+          대표 이미지 (Notion 커버)
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 20px; font-size: 17px; line-height: 1.85; color: var(--text)">
+          <p style="margin: 0">서비스 코드에서 <code style="font-family: 'JetBrains Mono', monospace; font-size: 15px; padding: 2px 6px; border-radius: 6px; background: var(--soft)">@Transactional</code>을 붙인 메서드가 다른 트랜잭션 메서드를 호출할 때, 트랜잭션이 하나로 묶이는지 새로 열리는지는 전파 속성이 정합니다. 이 글에서는 자주 쓰는 두 가지 속성을 테스트로 확인해 봅니다.</p>
+
+          <h2 id="sec-1" style="margin: 20px 0 0; font-size: 26px; line-height: 1.4; font-weight: 800; letter-spacing: -0.02em">전파 속성이란</h2>
+          <p style="margin: 0">이미 진행 중인 트랜잭션이 있을 때 새로 호출된 메서드가 그 트랜잭션에 참여할지, 따로 시작할지, 혹은 예외를 던질지를 정하는 규칙입니다. 기본값은 REQUIRED입니다.</p>
+
+          <pre style="margin: 0; padding: 24px; border-radius: 12px; background: var(--code-bg); border: 1px solid var(--code-border); color: #e5e7eb; font-family: 'JetBrains Mono', monospace; font-size: 14px; line-height: 1.75; overflow-x: auto"><code>@Service
+public class OrderService {
+
+    @Transactional
+    public void order(OrderRequest request) {
+        orderRepository.save(Order.from(request));
+        historyService.record(request);   // 별도 트랜잭션
+    }
+}
+
+@Service
+public class HistoryService {
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void record(OrderRequest request) { ... }
+}</code></pre>
+
+          <h2 id="sec-2" style="margin: 20px 0 0; font-size: 26px; line-height: 1.4; font-weight: 800; letter-spacing: -0.02em">REQUIRED와 REQUIRES_NEW</h2>
+          <ul style="margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px">
+            <li><strong>REQUIRED</strong>: 진행 중인 트랜잭션이 있으면 참여하고, 없으면 새로 시작합니다. 안쪽에서 예외가 나면 바깥까지 함께 롤백됩니다.</li>
+            <li><strong>REQUIRES_NEW</strong>: 항상 새 트랜잭션을 시작하고, 바깥 트랜잭션은 잠시 멈춥니다. 안쪽이 커밋된 뒤 바깥이 롤백돼도 안쪽 결과는 남습니다.</li>
+          </ul>
+
+          <h2 id="sec-3" style="margin: 20px 0 0; font-size: 26px; line-height: 1.4; font-weight: 800; letter-spacing: -0.02em">같은 클래스 안에서 호출하면</h2>
+          <p style="margin: 0">스프링의 트랜잭션은 프록시를 통해 적용됩니다. 같은 클래스 안에서 <code style="font-family: 'JetBrains Mono', monospace; font-size: 15px; padding: 2px 6px; border-radius: 6px; background: var(--soft)">this.record()</code>처럼 호출하면 프록시를 거치지 않기 때문에 REQUIRES_NEW를 붙여도 새 트랜잭션이 열리지 않습니다.</p>
+
+          <div style="display: flex; gap: 14px; padding: 20px 22px; border-radius: 12px; background: {{ accentSoft }}; font-size: 16px; line-height: 1.7">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{ accentText }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 4px"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+            <p style="margin: 0">새 트랜잭션이 필요한 메서드는 별도의 빈으로 분리하는 것이 가장 단순한 해결책입니다.</p>
+          </div>
+        </div>
+      </article>
+
+      <nav aria-label="이전 글, 다음 글" style="display: flex; flex-wrap: wrap; gap: 16px">
+        <a class="nav-card" href="Post.dc.html" style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 6px; padding: 20px 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px">
+          <span style="font-size: 13px; color: var(--muted)">← 이전 글</span>
+          <span style="font-size: 16px; font-weight: 700">MySQL 실행 계획부터 읽는 습관</span>
+        </a>
+        <a class="nav-card" href="Post.dc.html" style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 6px; padding: 20px 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; text-align: right">
+          <span style="font-size: 13px; color: var(--muted)">다음 글 →</span>
+          <span style="font-size: 16px; font-weight: 700">아직 다음 글이 없습니다</span>
+        </a>
+      </nav>
+
+      <section aria-label="댓글" style="padding: 40px 24px; background: var(--surface); border: 1px dashed var(--border-strong); border-radius: 16px; text-align: center; color: var(--muted); font-size: 15px">댓글 영역 (giscus)</section>
+    </div>
+
+    <aside style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 20px; padding-top: 68px">
+      <nav class="toc" aria-label="목차" style="background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 2px">
+        <h2 style="margin: 0 0 8px; font-size: 13px; font-weight: 700; color: var(--muted); letter-spacing: 0.04em">목차</h2>
+        <a href="#sec-1" style="display: flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 8px; font-size: 14px; color: {{ accentText }}; font-weight: 700; background: {{ accentSoft }}">전파 속성이란</a>
+        <a href="#sec-2" style="display: flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 8px; font-size: 14px; color: var(--text-3)">REQUIRED와 REQUIRES_NEW</a>
+        <a href="#sec-3" style="display: flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 8px; font-size: 14px; color: var(--text-3)">같은 클래스 안에서 호출하면</a>
+      </nav>
+      <section style="background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 4px">
+        <h2 style="margin: 0 0 8px; font-size: 13px; font-weight: 700; color: var(--muted); letter-spacing: 0.04em">Spring의 다른 글</h2>
+        <a href="Post.dc.html" style="padding: 10px 12px; border-radius: 8px; font-size: 14px; line-height: 1.5; color: var(--text-2)">JPA N+1 문제, fetch join과 EntityGraph 비교</a>
+        <a href="Post.dc.html" style="padding: 10px 12px; border-radius: 8px; font-size: 14px; line-height: 1.5; color: var(--text-2)">Spring Security 필터 체인 동작 순서</a>
+        <a href="Post.dc.html" style="padding: 10px 12px; border-radius: 8px; font-size: 14px; line-height: 1.5; color: var(--text-2)">@Async와 스레드 풀 설정에서 놓치기 쉬운 것</a>
+      </section>
+    </aside>
+  </main>
+
+  <footer style="border-top: 1px solid var(--border); background: var(--surface)">
+    <div style="max-width: 1360px; margin: 0 auto; padding: 28px 32px; font-size: 13px; color: var(--muted)">© 2026 [이름]. Notion으로 작성하고 Next.js로 만들었습니다.</div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"accent":{"editor":"color","default":"#2563eb","options":["#2563eb","#0f766e","#7c3aed","#111827"]},"$preview":{"width":1440,"height":2600}}'>
+const ACCENTS = { '#2563eb': '#60a5fa', '#0f766e': '#2dd4bf', '#7c3aed': '#a78bfa', '#111827': '#e6e8eb' };
+function themeVals(self) {
+  const accent = (self.props.accent ?? '#2563eb').toLowerCase();
+  const st = self.state || {};
+  const dark = st.dark ?? (self.props.dark ?? false);
+  const lightText = ACCENTS[accent] || accent;
+  const blackInDark = dark && accent === '#111827';
+  return {
+    dark, light: !dark,
+    themeClass: dark ? 'dark' : '',
+    themeLabel: dark ? '라이트 모드로 전환' : '다크 모드로 전환',
+    toggleTheme: () => self.setState({ dark: !dark }),
+    fill: blackInDark ? '#e6e8eb' : accent,
+    onFill: blackInDark ? '#111827' : '#ffffff',
+    accentText: dark ? lightText : accent,
+    accentSoft: dark ? lightText + '26' : accent + '14'
+  };
+}
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {};
+  }
+  renderVals() {
+    return themeVals(this);
+  }
+}
+</script>
+</body>
+</html>
