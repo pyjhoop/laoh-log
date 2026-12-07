@@ -521,8 +521,8 @@ NEXT_PUBLIC_GISCUS_CATEGORY_ID=
 
 ### Phase 8. 배포와 검증 (사용자와 함께)
 
-- [ ] `site.config.ts`의 `[대괄호]` 값(블로그 이름, 이름, 도메인, GitHub/Email 링크)을 실제 값으로 교체 (사용자가 입력, 배포 도메인 확정 후)
-- [ ] 아바타 이미지 `public/avatar.png` 추가 (없으면 ProfileCard가 아이콘 플레이스홀더를 씀)
+- [ ] `site.config.ts`의 남은 `[대괄호]` 값(블로그 설명, 도메인 `url`)을 실제 값으로 교체 (배포 도메인 확정 후, `NEXT_PUBLIC_SITE_URL`도 함께). 블로그 이름(LaohLog), 이름(laoh), GitHub, Email은 입력 완료
+- [x] 아바타: `public/avatar.svg` 캐릭터를 직접 그려 ProfileCard에 연결
 - [ ] Vercel 프로젝트 생성, 환경변수 등록, 도메인 연결
 - [ ] Notion 웹훅 구독 등록(배포 URL `/api/webhooks/notion`), 검증 토큰 처리
 - [ ] GitHub Secrets(`REVALIDATE_SECRET`, `SITE_URL`) 등록

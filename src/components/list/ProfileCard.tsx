@@ -1,4 +1,4 @@
-import { Mail, User } from "lucide-react";
+import { Mail } from "lucide-react";
 import { siteConfig } from "@/site.config";
 
 function GithubIcon() {
@@ -31,10 +31,14 @@ export function ProfileCard() {
       className="bg-surface border-border rounded-card flex scroll-mt-4 flex-col gap-4 border p-6"
     >
       <div className="flex items-center gap-3.5">
-        {/* 아바타 이미지(public/avatar.png)가 아직 없어서 디자인의 아이콘 플레이스홀더를 쓴다. */}
-        <div className="bg-border text-muted flex size-14 items-center justify-center rounded-full">
-          <User size={26} aria-hidden />
-        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element -- 정적 SVG라 최적화 불필요 */}
+        <img
+          src={author.avatar}
+          alt={`${author.name} 캐릭터`}
+          width={56}
+          height={56}
+          className="size-14 rounded-full object-cover"
+        />
         <div className="flex flex-col gap-0.5">
           <strong className="text-[17px]">{author.name}</strong>
           <span className="text-muted text-sm">{author.role}</span>
