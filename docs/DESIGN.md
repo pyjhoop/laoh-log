@@ -418,8 +418,10 @@ NEXT_PUBLIC_GISCUS_CATEGORY_ID=
 - **완료 기준:** 스크립트나 테스트로 실제 DB의 글 목록과 본문 마크다운을 받아올 수 있다.
 
 ### Phase 3. 이미지 프록시
-- [ ] `/api/notion-image`: UUID 검증, Public 소속 확인, 302와 Cache-Control
-- [ ] 썸네일, 커버, 본문 이미지를 모두 프록시 URL로 바꾸기
+- [x] `/api/notion-image`: UUID 검증, Public 소속 확인, 302와 Cache-Control
+- [x] 썸네일, 커버, 본문 이미지를 모두 프록시 URL로 바꾸기 (mapper와 `proxyUploadedImages`는 Phase 2에서 완료)
+- 구현 메모: 로직은 `lib/notion/image.ts`, 라우트는 `app/api/notion-image/route.ts`. `page`/`block` 중 정확히 하나만 받는다(아니면 400). 블록은 `parent`를 최대 10단계 따라 올라가 소속 페이지를 찾고(토글, 콜아웃, 컬럼 중첩 대응) Public 목록(`getAllPosts`)에 있어야 한다. 아니면 404. 페이지 속성은 2026-12-01 규칙대로 `filter_properties`에 thumbnail 속성 ID를 넣어 읽는다. 대상 URL은 http(s)만 허용한다.
+- 로컬 확인: 실제 DB 글의 cover(external)와 본문 업로드 이미지(block)는 302로 새 URL을 받았고, 잘못된 id는 400, 없는 id는 404였다. 샘플 글은 thumbnail 속성이 비어 있어 cover를 쓴다.
 - **완료 기준:** HTML 소스에 `X-Amz-` 서명 URL이 하나도 없다. 이미지가 잘 나온다.
 
 ### Phase 4. 목록 페이지
