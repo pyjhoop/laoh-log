@@ -8,7 +8,7 @@ export function CategoryNav({ categories, active, onPick }: Props) {
   return (
     <nav
       aria-label="카테고리"
-      className="bg-surface border-border flex flex-col gap-1 rounded-card border p-4"
+      className="bg-surface border-border rounded-card flex flex-col gap-1 border p-4"
     >
       <h2 className="text-muted m-0 px-3 pt-1 pb-2.5 text-[13px] font-bold tracking-[0.04em]">
         카테고리

@@ -28,7 +28,7 @@ export function ProfileCard() {
   return (
     <section
       id="about"
-      className="bg-surface border-border flex scroll-mt-4 flex-col gap-4 rounded-card border p-6"
+      className="bg-surface border-border rounded-card flex scroll-mt-4 flex-col gap-4 border p-6"
     >
       <div className="flex items-center gap-3.5">
         {/* 아바타 이미지(public/avatar.png)가 아직 없어서 디자인의 아이콘 플레이스홀더를 쓴다. */}

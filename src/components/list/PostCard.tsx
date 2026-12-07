@@ -7,7 +7,7 @@ export function PostCard({ post }: { post: PostMeta }) {
   return (
     <Link
       href={`/${post.slug}`}
-      className="card bg-surface border-border flex flex-wrap items-center gap-6 rounded-card border px-7 py-6"
+      className="card bg-surface border-border rounded-card flex flex-wrap items-center gap-6 border px-7 py-6"
     >
       <div className="flex min-w-0 flex-[999_1_320px] flex-col gap-2.5">
         <div className="text-muted flex items-center gap-2.5 text-[13px]">
@@ -19,7 +19,9 @@ export function PostCard({ post }: { post: PostMeta }) {
           <span>{formatDate(post.date)}</span>
         </div>
         <h3 className="m-0 text-xl leading-[1.45] font-bold tracking-[-0.01em]">{post.title}</h3>
-        {post.summary && <p className="text-text-3 m-0 text-[15px] leading-[1.65]">{post.summary}</p>}
+        {post.summary && (
+          <p className="text-text-3 m-0 text-[15px] leading-[1.65]">{post.summary}</p>
+        )}
       </div>
       {post.thumbnail && (
         <div className="bg-thumb text-muted relative h-[124px] flex-[0_1_200px] overflow-hidden rounded-xl">

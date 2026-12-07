@@ -20,7 +20,11 @@ describe("list", () => {
   it("쿼리를 읽고 잘못된 page는 1로 돌린다", () => {
     const p = (s: string) => parseListQuery(new URLSearchParams(s));
     expect(p("")).toEqual({ category: "전체", q: "", page: 1 });
-    expect(p("category=Spring&q=redis&page=2")).toEqual({ category: "Spring", q: "redis", page: 2 });
+    expect(p("category=Spring&q=redis&page=2")).toEqual({
+      category: "Spring",
+      q: "redis",
+      page: 2,
+    });
     expect(p("page=abc").page).toBe(1);
     expect(p("page=-3").page).toBe(1);
   });

@@ -27,9 +27,18 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ko" suppressHydrationWarning className={`${notoSansKr.variable} ${jetbrainsMono.variable}`}>
+    <html
+      lang="ko"
+      suppressHydrationWarning
+      className={`${notoSansKr.variable} ${jetbrainsMono.variable}`}
+    >
       <body className="flex min-h-screen flex-col">
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
           <Header />
           <div className="flex-1">{children}</div>
           <Footer />

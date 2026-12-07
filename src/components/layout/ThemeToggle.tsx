@@ -12,7 +12,7 @@ export function ThemeToggle() {
       type="button"
       aria-label="테마 전환"
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
-      className="border-border bg-surface text-text-2 flex size-11 items-center justify-center rounded-control border"
+      className="border-border bg-surface text-text-2 rounded-control flex size-11 items-center justify-center border"
     >
       <Sun size={18} aria-hidden className="hidden dark:block" />
       <Moon size={18} aria-hidden className="block dark:hidden" />

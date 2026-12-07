@@ -29,7 +29,10 @@ export function Header() {
         <Link href="/" className="truncate text-[22px] font-extrabold tracking-[-0.02em]">
           {siteConfig.title}
         </Link>
-        <nav aria-label="주 메뉴" className="flex items-center gap-1 text-[15px] font-medium sm:gap-2">
+        <nav
+          aria-label="주 메뉴"
+          className="flex items-center gap-1 text-[15px] font-medium sm:gap-2"
+        >
           <Link href="/" className="text-text rounded-control px-3.5 py-3">
             글
           </Link>
