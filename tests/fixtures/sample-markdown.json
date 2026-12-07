@@ -1,0 +1,8 @@
+{
+  "object": "page_markdown",
+  "id": "42f46392-b903-8127-a157-c9acd83cfdf7",
+  "markdown": "## 개요\n\n이 글은 <b>렌더링 테스트용 샘플</b>이다. 문단, <i>기울임</i>, <s>취소선</s>, <code>인라인 코드</code>, [외부 링크](https://developers.notion.com)를 포함한다.\n\n# 본문 h1 (h2로 낮춰져야 한다)\n\n### 세부 항목 h3\n\n<callout icon=\"💡\" color=\"blue_bg\">\n같은 클래스 안에서 호출하면 프록시가 적용되지 않는다.\n</callout>\n\n## 코드\n\n```java\n@Service\npublic class OrderService {\n    @Transactional(propagation = Propagation.REQUIRES_NEW)\n    public void save(Order order) {\n        orderRepository.save(order);\n    }\n}\n```\n\n```sql\nEXPLAIN SELECT * FROM orders WHERE user_id = 1;\n```\n\n## 목록\n\n- 첫 번째 항목\n- 두 번째 항목\n  - 중첩 항목\n\n1. 순서 항목 하나\n2. 순서 항목 둘\n\n- [x] 완료한 할 일\n- [ ] 남은 할 일\n\n> 인용문 예시. 좋은 기록은 미래의 나를 돕는다.\n\n---\n\n## 표\n\n| 속성 | 새 트랜잭션 | 기존 트랜잭션 |\n| --- | --- | --- |\n| REQUIRED | 없으면 생성 | 참여 |\n| REQUIRES\\_NEW | 항상 생성 | 일시 중단 |\n\n## 이미지\n\n![외부 이미지 캡션](https://images.unsplash.com/photo-1518770660439-4636190af475?w=1200)\n\n## 토글과 컬럼\n\n<toggle>\n토글 제목\n\n토글 안의 내용이다.\n\n\\- 토글 안의 목록\n</toggle>\n\n<columns>\n<column>\n왼쪽 컬럼 내용\n</column>\n<column>\n오른쪽 컬럼 내용\n</column>\n</columns>\n\n## 북마크\n\n<bookmark source=\"https://developers.notion.com/reference/retrieve-page-markdown\" />\n\n<p />\n\n<image source=\"https://prod-files-secure.s3.us-west-2.amazonaws.com/d7a8ce73-d289-476e-bed0-5312c0c2bd45/2d42e9c4-4c7d-4904-ade5-43f97df464dd/image.png?X-Amz-Signature=REDACTED#notion_record=block.42f46392-b903-8092-a43f-fca871847aba.d7a8ce73-d289-476e-bed0-5312c0c2bd45\" />",
+  "truncated": false,
+  "unknown_block_ids": [],
+  "request_id": "2b2017d5-43ee-4928-8465-8372fb1754c4"
+}

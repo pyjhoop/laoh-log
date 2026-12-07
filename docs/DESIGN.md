@@ -189,6 +189,16 @@ Tailwind v4에서는 `@theme inline`으로 위 변수를 색상 토큰(`bg-surfa
 
 ---
 
+### Phase 2에서 확인한 사실 (실제 응답 기준)
+
+- `dataSources.query`에 `filter_properties`를 쓰면 **title도 속성 ID(`"title"`)로 넣어야** 결과에 포함된다. 속성 ID는 `dataSources.retrieve` 결과를 그대로 쓴다(URL 인코딩된 채로 온다).
+- 설치된 SDK(`@notionhq/client` 5.34.0)의 기본 버전은 2025-09-03이라 `client.ts`에서 `notionVersion: "2026-12-01"`을 직접 지정한다. SDK 자체 재시도는 끄고(`retry: false`) 래퍼에서 처리한다.
+- `retrieveMarkdown`의 북마크는 `<unknown>`이 아니라 `<bookmark source="..."/>`로 온다. 확장 태그는 `<callout icon color>`, `<toggle>`(첫 줄이 제목), `<columns><column>`, `<b>`, `<i>`, `<s>`, `<code>`, `<image source="..."/>`, 빈 줄은 `<p />`. 5.3의 태그 목록은 이 fixture 기준으로 정한다.
+- **이미지 형태:** external 이미지는 `![caption](url)`로 원래 URL 그대로 온다. 업로드 이미지는 `<image source="{signed-url}#notion_record=block.{blockId}.{spaceId}" />`로 온다. 서명 URL 뒤 fragment에 **block id가 들어 있다.**
+- 코드는 `source.ts`(캐시와 무관, 스크립트로 실행 가능)와 `posts.ts`(`'use cache'` 래퍼)로 나눴다. fixture는 `node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/fetch-fixture.mts`로 다시 받는다(서명 토큰은 스크립트가 지운다).
+
+---
+
 ## 4. 이미지 프록시 (만료되는 Notion 파일 URL 대응)
 
 **문제:** Notion에 올린 파일 URL은 1시간 뒤 만료되는데, ISR로 캐시된 HTML은 그보다 오래 남을 수 있다.
@@ -206,7 +216,7 @@ Tailwind v4에서는 `@theme inline`으로 위 변수를 색상 토큰(`bg-surfa
   2. `302` redirect로 보낸다. 헤더는 `Cache-Control: public, max-age=1800, s-maxage=1800`로, 1시간보다 짧게 잡는다.
   3. 대상이 `external`이면 그 URL로 그대로 redirect한다.
 - 입력 검증: `page`와 `block`은 UUID 형식만 받는다. 그 page/block이 **Public 글에 속하는지 확인**해서 비공개 글의 이미지가 새지 않게 한다(목록 캐시로 판정).
-- **본문 이미지를 block id에 연결하는 방법:** retrieve-markdown 응답에서 이미지가 `![alt](signed-url)`로만 오는지, block id 정보도 같이 오는지는 문서에 없다. **Phase 2에서 실제 응답을 fixture로 저장해서 확인한 뒤** 아래 중 하나를 고른다.
+- **본문 이미지를 block id에 연결하는 방법 (결정: A, Phase 2에서 확인):** retrieve-markdown 응답에서 이미지가 `![alt](signed-url)`로만 오는지, block id 정보도 같이 오는지는 문서에 없다. **Phase 2에서 실제 응답을 fixture로 저장해서 확인한 뒤** 아래 중 하나를 고른다.
   - A. 응답에 block id가 있으면 그것으로 프록시 URL을 만든다.
   - B. 없으면 `blocks.children.list`를 재귀로 돌며 image 블록을 모으고, **쿼리스트링을 뺀 S3 경로 → block id** 매핑을 만들어 마크다운의 URL을 바꾼다. S3 경로는 다시 받아도 변하지 않고 서명 쿼리만 바뀐다고 가정한다. 이 가정도 확인한다.
   - C. 위 둘이 복잡하면 대안: 재검증할 때 이미지를 Vercel Blob에 복사하고, 파일 경로 해시를 key로 영구 URL을 만든다.
@@ -399,12 +409,12 @@ NEXT_PUBLIC_GISCUS_CATEGORY_ID=
 - **완료 기준:** 라이트/다크 전환이 되고 새로고침해도 깜빡이지 않는다. 모바일 폭에서 헤더가 깨지지 않는다.
 
 ### Phase 2. Notion 데이터 레이어 (먼저 사용자에게 2.1 준비를 요청)
-- [ ] `client.ts`: 2026-12-01 버전, 동시 실행 제한, 429/529 재시도
-- [ ] `dataSources.retrieve`로 속성 ID를 매핑하고 `filter_properties`를 적용
-- [ ] `getAllPosts`/`getPosts`/`getCategories` + `mapper.ts` + 단위 테스트 (`unique_id.number`가 slug로 바뀌는지, prefix가 있어도 숫자만 쓰는지 포함)
-- [ ] 샘플 글 하나의 `retrieveMarkdown` 응답을 `tests/fixtures/`에 저장한다. 이미지, 코드, 콜아웃, 토글, 표, 북마크가 들어간 글로 준비한다
-- [ ] fixture를 보고 **4장의 이미지 연결 방식(A/B/C)을 결정**해서 이 문서에 적는다
-- [ ] `getPostBySlug` + `markdown.ts`(이미지 치환, 목차) + 테스트
+- [x] `client.ts`: 2026-12-01 버전, 동시 실행 제한, 429/529 재시도
+- [x] `dataSources.retrieve`로 속성 ID를 매핑하고 `filter_properties`를 적용
+- [x] `getAllPosts`/`getPosts`/`getCategories` + `mapper.ts` + 단위 테스트 (`unique_id.number`가 slug로 바뀌는지, prefix가 있어도 숫자만 쓰는지 포함)
+- [x] 샘플 글 하나의 `retrieveMarkdown` 응답을 `tests/fixtures/`에 저장한다. 이미지, 코드, 콜아웃, 토글, 표, 북마크가 들어간 글로 준비한다
+- [x] fixture를 보고 **4장의 이미지 연결 방식(A/B/C)을 결정**해서 이 문서에 적는다 → **결정: A.** `<image source>`의 `#notion_record=block.{id}.` 에서 block id를 꺼내 `/api/notion-image?block={id}`로 치환한다(`proxyUploadedImages`). 프록시 라우트는 Phase 3
+- [x] `getPostBySlug` + `markdown.ts`(h1 낮추기, 목차, 업로드 이미지 프록시 치환) + 테스트
 - **완료 기준:** 스크립트나 테스트로 실제 DB의 글 목록과 본문 마크다운을 받아올 수 있다.
 
 ### Phase 3. 이미지 프록시
