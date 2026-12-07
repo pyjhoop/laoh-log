@@ -1,26 +1,116 @@
 @import "tailwindcss";
 
+/* 디자인 토큰 (docs/DESIGN.md 3.1) */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --text: #111827;
+  --text-2: #374151;
+  --text-3: #4b5563;
+  --muted: #6b7280;
+  --border: #e5e7eb;
+  --border-strong: #d1d5db;
+  --border-hover: #c9cfd8;
+  --soft: #f3f4f6;
+  --thumb: #eef0f3;
+  --code-bg: #111827;
+  --code-border: #111827;
+  --accent: #2563eb;
+  --accent-text: #2563eb;
+  --accent-soft: #2563eb14; /* 8% */
+  --on-accent: #ffffff;
+  color-scheme: light;
 }
+
+.dark {
+  --bg: #0f1115;
+  --surface: #171a21;
+  --text: #e6e8eb;
+  --text-2: #c9cdd4;
+  --text-3: #a8aeb8;
+  --muted: #8f96a2;
+  --border: #262b35;
+  --border-strong: #363c48;
+  --border-hover: #444b59;
+  --soft: #222630;
+  --thumb: #20242c;
+  --code-bg: #0b0d11;
+  --code-border: #262b35;
+  --accent: #2563eb;
+  --accent-text: #60a5fa;
+  --accent-soft: #60a5fa26; /* 15% */
+  --on-accent: #ffffff;
+  color-scheme: dark;
+}
+
+/* next-themes는 다크일 때 html에 .dark를 붙인다 */
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-text: var(--text);
+  --color-text-2: var(--text-2);
+  --color-text-3: var(--text-3);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-border-hover: var(--border-hover);
+  --color-soft: var(--soft);
+  --color-thumb: var(--thumb);
+  --color-code-bg: var(--code-bg);
+  --color-code-border: var(--code-border);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+
+  --font-sans: var(--font-noto-sans-kr), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+
+  --radius-card: 16px;
+  --radius-control: 10px;
+  --container-site: 1360px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--text-3);
+  outline-offset: 2px;
+}
+
+/* 카드 hover (3.2) */
+.card {
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    transform 0.15s;
+}
+.card:hover {
+  border-color: var(--border-hover);
+  box-shadow: 0 6px 20px rgba(17, 24, 39, 0.06);
+  transform: translateY(-1px);
 }

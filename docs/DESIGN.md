@@ -393,9 +393,9 @@ NEXT_PUBLIC_GISCUS_CATEGORY_ID=
 - **완료 기준:** 기본 페이지가 `pnpm dev`로 뜨고 build가 통과한다.
 
 ### Phase 1. 디자인 토큰과 레이아웃
-- [ ] `globals.css`에 3.1 변수를 넣고 Tailwind `@theme`에 연결
-- [ ] `next/font`(Noto Sans KR, JetBrains Mono), `next-themes`
-- [ ] Header(테마 토글 포함), Footer, 컨테이너
+- [x] `globals.css`에 3.1 변수를 넣고 Tailwind `@theme`에 연결
+- [x] `next/font`(Noto Sans KR, JetBrains Mono), `next-themes`
+- [x] Header(테마 토글 포함), Footer, 컨테이너
 - **완료 기준:** 라이트/다크 전환이 되고 새로고침해도 깜빡이지 않는다. 모바일 폭에서 헤더가 깨지지 않는다.
 
 ### Phase 2. Notion 데이터 레이어 (먼저 사용자에게 2.1 준비를 요청)
