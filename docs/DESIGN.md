@@ -473,6 +473,7 @@ NEXT_PUBLIC_GISCUS_CATEGORY_ID=
 - **완료 기준:** fixture 글의 모든 블록이 깨지지 않고 디자인 `Post.dc.html`의 타이포그래피와 맞는다. 없는 slug는 404가 된다.
 
 **Phase 5 결정과 구현 메모**
+
 - **ISR 방식 ("ISR with Cache Components" 가이드 기준):**
   - `generateStaticParams`는 `getAllPosts()`의 모든 Public 글(Post와 Page)을 돌려준다. 빈 배열은 빌드 에러라서 글이 하나도 없으면 `__placeholder__`를 넣고 페이지에서 `notFound()`로 처리한다.
   - `dynamicParams`는 Cache Components에서 쓸 수 없다(route segment config). 목록에 없는 slug는 첫 요청 때 렌더링해서 ISR 캐시에 저장된다. 재배포는 필요 없다.
@@ -489,11 +490,20 @@ NEXT_PUBLIC_GISCUS_CATEGORY_ID=
 
 ### Phase 6. 갱신
 
-- [ ] 캐시 래퍼와 태그(`posts`, `post:{id}`) 적용, revalidate 600
-- [ ] `/api/revalidate` + 테스트
-- [ ] `/api/webhooks/notion`: 검증 토큰 처리, 서명 검증, 이벤트별 무효화 + 테스트(서명 픽스처)
-- [ ] `.github/workflows/revalidate.yml`
+- [x] 캐시 래퍼와 태그(`posts`, `post:{id}`) 적용, revalidate 600 (Phase 2에서 `'use cache'` + `cacheLife("blog")` + `cacheTag`로 적용 완료)
+- [x] `/api/revalidate` + 테스트
+- [x] `/api/webhooks/notion`: 검증 토큰 처리, 서명 검증, 이벤트별 무효화 + 테스트(서명 픽스처)
+- [x] `.github/workflows/revalidate.yml`
 - **완료 기준:** 로컬 `pnpm build && pnpm start`에서 `/api/revalidate`를 호출하면 노션 수정 사항이 반영된다.
+
+**Phase 6 결정과 구현 메모**
+
+- 순수 로직은 `src/lib/revalidate.ts`(Bearer 확인, tags 검증, 서명, 이벤트별 태그), 라우트는 `app/api/revalidate/route.ts`, `app/api/webhooks/notion/route.ts`. 테스트는 `tests/revalidate.test.ts`(`next/cache`를 mock).
+- 무효화는 모두 `revalidateTag(tag, "max")`(stale-while-revalidate). 무효화 직후 첫 요청은 옛 내용을 받고 백그라운드에서 갱신된다. 그래서 워크플로는 `/api/revalidate` 뒤에 `/`를 GET해서 갱신을 시작시킨다.
+- `/api/revalidate`: Bearer는 timing-safe 비교, `REVALIDATE_SECRET`이 비어 있으면 항상 401. body가 비어 있으면 `posts`, `tags`는 문자열 배열(1~50개, 각 256자 이하)만 받고 아니면 400. 응답 `{ revalidated: true, tags, now }`.
+- 웹훅 서명(Notion 공식 문서): `X-Notion-Signature: sha256=<hex>`, 키는 구독의 `verification_token`(= `NOTION_WEBHOOK_SECRET`), raw body(`request.text()`) 기준 HMAC-SHA256, timing-safe 비교. 서명 헤더 없이 `verification_token`이 든 요청은 구독 등록용 1회성 요청이라 토큰을 `console.log`하고 200을 돌려준다. 서명이 틀리면 401, 시크릿 미설정은 500.
+- 이벤트 매핑: `page.created/properties_updated/content_updated/deleted/undeleted/moved/locked/unlocked` → `posts` + `post:{entity.id}`. `data_source.schema_updated/content_updated/deleted/undeleted/moved` → `entity.id`가 `NOTION_DATA_SOURCE_ID`와 같을 때만 `posts`. 그 외 이벤트는 200으로 무시한다. 페이지 이벤트의 `data.parent`가 다른 data source를 가리키면 무시하고, parent 정보가 없거나 판단이 안 되면 안전하게 무효화한다(페이지 이벤트 payload의 parent 필드는 문서에 예시가 없어 실제 수신으로 확인 필요).
+- 워크플로는 GitHub Secrets `REVALIDATE_SECRET`, `SITE_URL`을 쓴다. Phase 5 결정(`partialPrefetching` 끔, `generateStaticParams`)과 충돌 없음.
 
 ### Phase 7. SEO
 
