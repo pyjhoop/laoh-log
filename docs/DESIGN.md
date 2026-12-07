@@ -486,7 +486,7 @@ NEXT_PUBLIC_GISCUS_CATEGORY_ID=
 - **`getAdjacentPosts`, `getRelatedPosts`:** `posts.ts`에 추가했고 계산은 `source.ts`의 순수 함수(`adjacentOf`, `relatedOf`)라 테스트한다. `type=Page` 글에는 이전/다음 글과 관련 글을 보여주지 않는다.
 - **Comments:** `@giscus/react`. `site.config.ts`의 `giscus`가 `NEXT_PUBLIC_GISCUS_*`를 읽는다. 네 값이 모두 있어야 렌더링하고, 아니면 디자인의 점선 박스 자리에 안내 문구를 보여준다. 테마는 `useTheme().resolvedTheme`.
 - **Toc:** `getPostBySlug`가 만든 목차(`extractToc`, github-slugger)와 렌더된 헤딩 id(rehype-slug)가 같은 슬러거라 한글 헤딩도 일치한다. aside는 `lg` 이상에서 sticky.
-- 하지 않은 것: `generateMetadata`와 OG(Phase 7).
+- `generateMetadata`와 OG는 Phase 7에서 했다.
 
 ### Phase 6. 갱신
 
@@ -507,7 +507,17 @@ NEXT_PUBLIC_GISCUS_CATEGORY_ID=
 
 ### Phase 7. SEO
 
-- [ ] metadata, opengraph-image, sitemap, robots, RSS, 404
+- [x] metadata(layout 기본값 + 상세 `generateMetadata`), opengraph-image, sitemap, robots, RSS, 404
+
+**Phase 7 결정과 구현 메모**
+
+- **사이트 URL (`src/lib/site.ts`):** `getSiteUrl()`은 `NEXT_PUBLIC_SITE_URL`, 다음 `siteConfig.url` 순으로 http(s) origin을 읽는다. `[대괄호]`가 있거나 파싱이 안 되면 `http://localhost:3000`으로 폴백한다(도메인을 지어내지 않는다). 배포 전에 둘 중 하나를 꼭 채워야 canonical, OG, sitemap, RSS가 실제 도메인을 가리킨다.
+- **metadata:** layout에 `metadataBase`, `title.template`(`%s | 블로그 이름`), description, canonical, RSS alternate, OG/Twitter 기본값. 상세 `generateMetadata`는 캐시된 `getAllPosts()`에서 메타만 찾아(본문은 받지 않음) title, summary(description), tags(keywords), canonical, OG(Post는 `article`: published/modified/section/tags)를 만든다. 없는 slug는 `{}`를 돌려주고 페이지가 `notFound()`로 처리한다(Phase 5 동작 유지, 로컬에서 `/9999`, `/abc` 첫 요청부터 404 확인). route segment config는 쓰지 않았다.
+- **OG 이미지:** `src/lib/og.tsx`의 `renderOgImage`를 `app/opengraph-image.tsx`, `app/[slug]/opengraph-image.tsx`와 같은 내용의 `twitter-image.tsx`가 쓴다(1200×630, 블로그 이름/카테고리/제목, 디자인 토큰 색). 한글 폰트는 Google Fonts에서 **그 카드에 쓰이는 글자만** 담은 Noto Sans KR 서브셋을 받아 `'use cache'`(`cacheLife("days")`)로 캐시한다. 폰트를 못 받으면 기본 폰트로 그린다(빌드는 깨지지 않지만 한글이 깨진다). 썸네일은 넣지 않는다(만료되는 Notion URL 노출 방지). `/[slug]/opengraph-image`는 요청 시 생성(ƒ)된다.
+- **sitemap:** `'use cache'` + `cacheLife("blog")` + `cacheTag("posts")`. `/`와 모든 Public 글(Post, Page), `lastModified`는 `last_edited_time`. 웹훅/`/api/revalidate`의 `posts` 무효화에 같이 갱신된다.
+- **robots:** 전체 허용, `/api/` 금지, sitemap 링크.
+- **RSS:** 경로는 설계대로 `/feed.xml`(`app/feed.xml/route.ts`, `/rss.xml` 아님). 최근 20개 Post, RSS 2.0, 제목/링크/날짜/카테고리/요약만 담는다(이미지 없음). 순수 빌더는 `src/lib/feed.ts`, 테스트는 `tests/seo.test.ts`.
+- **404:** `app/not-found.tsx`(Container, accent 홈 링크 버튼). Next.js가 `noindex`를 자동 삽입한다.
 
 ### Phase 8. 배포와 검증 (사용자와 함께)
 

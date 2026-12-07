@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -8,6 +9,7 @@ import { PostHeader } from "@/components/post/PostHeader";
 import { PrevNextNav } from "@/components/post/PrevNextNav";
 import { RelatedPosts } from "@/components/post/RelatedPosts";
 import { Toc } from "@/components/post/Toc";
+import { siteConfig } from "@/site.config";
 import { getAdjacentPosts, getAllPosts, getPostBySlug, getRelatedPosts } from "@/lib/notion/posts";
 
 // 빌드 때 Public 글(Post, Page)을 모두 미리 만든다. 새 글은 첫 요청 때 만들어 ISR 캐시에 저장된다.
@@ -16,6 +18,37 @@ import { getAdjacentPosts, getAllPosts, getPostBySlug, getRelatedPosts } from "@
 export async function generateStaticParams() {
   const posts = await getAllPosts();
   return posts.length ? posts.map((p) => ({ slug: p.slug })) : [{ slug: "__placeholder__" }];
+}
+
+export async function generateMetadata({ params }: PageProps<"/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  // 본문은 받지 않고 캐시된 목록에서 메타만 찾는다. 없으면 빈 메타(페이지가 notFound 처리).
+  const post = /^\d+$/.test(slug) ? (await getAllPosts()).find((p) => p.slug === slug) : undefined;
+  if (!post) return {};
+
+  const description = post.summary || undefined;
+  const isPost = post.type === "Post";
+  return {
+    title: post.title,
+    description,
+    keywords: post.tags.length ? post.tags : undefined,
+    alternates: { canonical: `/${post.slug}` },
+    openGraph: {
+      type: isPost ? "article" : "website",
+      locale: "ko_KR",
+      siteName: siteConfig.title,
+      title: post.title,
+      description,
+      url: `/${post.slug}`,
+      ...(isPost && {
+        publishedTime: post.date,
+        modifiedTime: post.lastEdited || undefined,
+        section: post.category || undefined,
+        tags: post.tags.length ? post.tags : undefined,
+      }),
+    },
+    twitter: { card: "summary_large_image", title: post.title, description },
+  };
 }
 
 export default async function PostPage({ params }: PageProps<"/[slug]">) {
