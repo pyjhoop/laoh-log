@@ -3,7 +3,7 @@ import GithubSlugger from "github-slugger";
 export type TocItem = { id: string; text: string; depth: 2 | 3 };
 
 /** 코드 펜스 밖의 줄만 변환할 수 있도록 줄 단위로 돌며 펜스 상태를 추적한다. */
-function mapOutsideFences(markdown: string, fn: (line: string) => string): string {
+export function mapOutsideFences(markdown: string, fn: (line: string) => string): string {
   let fence: string | null = null;
   return markdown
     .split("\n")
@@ -90,5 +90,37 @@ export function proxyUploadedImages(markdown: string): string {
   return markdown.replace(/<image\s+source="([^"]+)"\s*\/?>/g, (all, source: string) => {
     const blockId = blockIdFromSource(source);
     return blockId ? `![](/api/notion-image?block=${blockId})` : all;
+  });
+}
+
+const BLOCK_CLOSE = /^\s*<\/(?:toggle|callout|columns|column)>\s*$/;
+const HTML_VOID = new Set(["br", "hr", "img", "input", "wbr"]);
+
+/**
+ * 렌더 전에 Notion 확장 태그를 HTML 파서가 안전하게 읽는 형태로 바꾼다. (코드 펜스 안은 건드리지 않는다)
+ * - HTML 파서는 `<bookmark ... />` 같은 자기닫힘을 열린 태그로 읽어 뒤 내용을 삼킨다. 명시적으로 닫는다.
+ * - `<p />`(빈 줄 표시)는 지운다.
+ * - 프록시되지 않은 `<image source>`는 HTML 파서가 `<img>`로 바꿔 버리므로 마크다운 이미지로 바꾼다.
+ */
+export function normalizeNotionTags(markdown: string): string {
+  let prev = "";
+  return mapOutsideFences(markdown, (raw) => {
+    // 닫는 블록 태그는 앞에 빈 줄이 있어야 문단에 붙지 않고 독립 HTML 블록이 된다.
+    // (문단 안의 `</toggle>`는 HTML 파서가 무시해서 토글이 뒤 내용을 삼킨다)
+    const line = BLOCK_CLOSE.test(raw) && prev.trim() !== "" ? `\n${raw}` : raw;
+    prev = raw;
+    return line.replace(
+      /<([a-z][\w-]*)((?:\s+[^<>]*?)?)\s*\/>/gi,
+      (all, tag: string, attrs: string) => {
+        const name = tag.toLowerCase();
+        if (HTML_VOID.has(name)) return all;
+        if (name === "p") return "";
+        if (name === "image") {
+          const src = /source="([^"]+)"/.exec(attrs)?.[1];
+          return src ? `![](${src})` : "";
+        }
+        return `<${tag}${attrs}></${tag}>`;
+      },
+    );
   });
 }

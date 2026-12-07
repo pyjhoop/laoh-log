@@ -57,3 +57,20 @@ export function countCategories(posts: PostMeta[]): { name: string; count: numbe
     ...[...counts].map(([name, count]) => ({ name, count })),
   ];
 }
+
+/** `posts`는 filterPosts 결과(날짜 내림차순). 이전 글은 더 오래된 글, 다음 글은 더 최근 글. */
+export function adjacentOf(
+  posts: PostMeta[],
+  id: string,
+): { prev: PostMeta | null; next: PostMeta | null } {
+  const i = posts.findIndex((p) => p.id === id);
+  if (i < 0) return { prev: null, next: null };
+  return { prev: posts[i + 1] ?? null, next: posts[i - 1] ?? null };
+}
+
+/** 같은 카테고리의 최신 글(자기 자신 제외). */
+export function relatedOf(posts: PostMeta[], id: string, n = 3): PostMeta[] {
+  const me = posts.find((p) => p.id === id);
+  if (!me?.category) return [];
+  return posts.filter((p) => p.id !== id && p.category === me.category).slice(0, n);
+}

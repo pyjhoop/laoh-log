@@ -3,7 +3,7 @@ import { CACHE_PROFILE, CACHE_TAGS } from "@/lib/cache";
 import type { PostMeta } from "./mapper";
 import { demoteH1, extractToc, proxyUploadedImages, type TocItem } from "./markdown";
 import { notionCall } from "./client";
-import { countCategories, fetchAllPosts, filterPosts } from "./source";
+import { adjacentOf, countCategories, fetchAllPosts, filterPosts, relatedOf } from "./source";
 
 /** Public 글 전체(Post와 Page). 내부용. */
 export async function getAllPosts(): Promise<PostMeta[]> {
@@ -57,4 +57,14 @@ export async function getPostBySlug(slug: string): Promise<PostDetail | null> {
   const meta = (await getAllPosts()).find((p) => p.slug === slug);
   if (!meta) return null;
   return { ...meta, ...(await getPostDetail(meta.id)) };
+}
+
+/** 이전 글(더 오래된 글)과 다음 글(더 최근 글). type=Post 사이에서만 찾는다. */
+export async function getAdjacentPosts(id: string) {
+  return adjacentOf(await getPosts(), id);
+}
+
+/** 같은 카테고리의 최신 글 n개(현재 글 제외). */
+export async function getRelatedPosts(id: string, n = 3) {
+  return relatedOf(await getPosts(), id, n);
 }

@@ -13,5 +13,10 @@ export const siteConfig = {
   pageSize: 6,
   revalidateSeconds: 600,
   // NEXT_PUBLIC_GISCUS_* 환경변수로 채운다.
-  giscus: { repo: "", repoId: "", category: "", categoryId: "" },
+  giscus: {
+    repo: process.env.NEXT_PUBLIC_GISCUS_REPO ?? "",
+    repoId: process.env.NEXT_PUBLIC_GISCUS_REPO_ID ?? "",
+    category: process.env.NEXT_PUBLIC_GISCUS_CATEGORY ?? "",
+    categoryId: process.env.NEXT_PUBLIC_GISCUS_CATEGORY_ID ?? "",
+  },
 } as const;

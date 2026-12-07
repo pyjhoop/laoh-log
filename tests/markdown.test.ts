@@ -4,6 +4,7 @@ import {
   blockIdFromSource,
   demoteH1,
   extractToc,
+  normalizeNotionTags,
   proxyUploadedImages,
   replaceImageUrls,
 } from "@/lib/notion/markdown";
@@ -76,5 +77,38 @@ describe("업로드 이미지 프록시 (방식 A)", () => {
   it("external 이미지와 block id 없는 태그는 그대로 둔다", () => {
     const md = '![a](https://ext/a.png)\n<image source="https://x/y.png" />';
     expect(proxyUploadedImages(md)).toBe(md);
+  });
+});
+
+describe("normalizeNotionTags", () => {
+  it("자기닫힘 확장 태그를 명시적으로 닫는다", () => {
+    expect(normalizeNotionTags('<bookmark source="https://a.dev" />')).toBe(
+      '<bookmark source="https://a.dev"></bookmark>',
+    );
+  });
+  it("<p />는 지우고 br/hr은 둔다", () => {
+    expect(normalizeNotionTags("<p />")).toBe("");
+    expect(normalizeNotionTags("a<br />b")).toBe("a<br />b");
+  });
+  it("프록시되지 않은 image는 마크다운 이미지로 바꾼다", () => {
+    expect(normalizeNotionTags('<image source="https://x.dev/a.png" />')).toBe(
+      "![](https://x.dev/a.png)",
+    );
+  });
+  it("코드 펜스 안은 건드리지 않는다", () => {
+    const md = '```html\n<bookmark source="x" />\n```';
+    expect(normalizeNotionTags(md)).toBe(md);
+  });
+});
+
+describe("normalizeNotionTags 닫는 태그", () => {
+  it("문단에 붙은 닫는 블록 태그 앞에 빈 줄을 넣는다", () => {
+    expect(normalizeNotionTags("<toggle>\n제목\n\n내용\n</toggle>")).toBe(
+      "<toggle>\n제목\n\n내용\n\n</toggle>",
+    );
+  });
+  it("이미 빈 줄이 있으면 그대로 둔다", () => {
+    const md = "<toggle>\n제목\n\n내용\n\n</toggle>";
+    expect(normalizeNotionTags(md)).toBe(md);
   });
 });

@@ -114,3 +114,132 @@ button {
   box-shadow: 0 6px 20px rgba(17, 24, 39, 0.06);
   transform: translateY(-1px);
 }
+
+/* 본문 타이포그래피 (docs/DESIGN.md 3.5, docs/design/Post.dc.html) */
+.prose-post {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  font-size: 17px;
+  line-height: 1.85;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.prose-post > * {
+  margin: 0;
+}
+.prose-post h2,
+.prose-post h3 {
+  scroll-margin-top: 24px;
+}
+.prose-post h2 {
+  margin-top: 20px;
+  font-size: 26px;
+  line-height: 1.4;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.prose-post h3 {
+  margin-top: 12px;
+  font-size: 21px;
+  line-height: 1.45;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.prose-post h4,
+.prose-post h5,
+.prose-post h6 {
+  margin: 8px 0 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+.prose-post p {
+  margin: 0;
+}
+.prose-post a {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.prose-post :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--soft);
+}
+.prose-post pre {
+  margin: 0;
+  padding: 24px;
+  border-radius: 12px;
+  /* shiki가 넣는 인라인 배경색 대신 디자인 토큰을 쓴다 */
+  background: var(--code-bg) !important;
+  border: 1px solid var(--code-border);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.75;
+  overflow-x: auto;
+}
+.prose-post pre code {
+  font-family: inherit;
+  font-size: inherit;
+  padding: 0;
+  background: none;
+}
+.prose-post ul,
+.prose-post ol {
+  margin: 0;
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.prose-post ul {
+  list-style: disc;
+}
+.prose-post ol {
+  list-style: decimal;
+}
+.prose-post li > ul,
+.prose-post li > ol {
+  margin-top: 8px;
+}
+.prose-post li.task-list-item {
+  list-style: none;
+  margin-left: -22px;
+}
+.prose-post li.task-list-item input {
+  margin-right: 8px;
+  accent-color: var(--accent);
+}
+.prose-post blockquote {
+  margin: 0;
+  padding: 4px 0 4px 20px;
+  border-left: 4px solid var(--border-strong);
+  color: var(--text-3);
+}
+.prose-post hr {
+  width: 100%;
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 12px 0;
+}
+.prose-post table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.prose-post th,
+.prose-post td {
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  text-align: left;
+}
+.prose-post th {
+  background: var(--soft);
+  font-weight: 700;
+}
+.prose-post details > summary {
+  list-style-position: inside;
+}

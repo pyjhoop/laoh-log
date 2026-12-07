@@ -11,26 +11,27 @@ Notion을 CMS로 쓰는 개인 기술 블로그. Next.js(App Router)로 새로 �
 
 ## 1. 기술 스택
 
-| 영역 | 선택 | 비고 |
-|---|---|---|
-| 프레임워크 | Next.js 최신 안정 버전, App Router, TypeScript strict | `create-next-app@latest` |
-| 패키지 매니저 | pnpm | |
-| 스타일 | Tailwind CSS v4와 CSS 변수 | 디자인 토큰은 `globals.css`의 CSS 변수로 둔다 (3장) |
-| 폰트 | `next/font/google`로 Noto Sans KR(400/500/700/800), JetBrains Mono(400/500) | |
-| 테마 | `next-themes` (`attribute="class"`, 다크일 때 `.dark`) | 기본값은 system |
-| Notion | `@notionhq/client` **v5.11 이상**, `Notion-Version: 2026-12-01` | `pages.retrieveMarkdown`, `dataSources.query` |
-| 본문 렌더링 | `react-markdown`, `remark-gfm`, `rehype-raw`, `rehype-slug`, `@shikijs/rehype` | Notion-flavored Markdown(v2)의 확장 태그는 컴포넌트로 연결 (5.3) |
-| 댓글 | giscus (`@giscus/react`) | |
-| 테스트 | Vitest | 매퍼와 마크다운 변환 위주 |
-| 배포 | Vercel | |
-| 주기 작업 | GitHub Actions cron (`*/10 * * * *`) | Vercel Hobby 크론은 하루 1회만 가능해서 쓰지 않는다 |
+| 영역          | 선택                                                                           | 비고                                                             |
+| ------------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| 프레임워크    | Next.js 최신 안정 버전, App Router, TypeScript strict                          | `create-next-app@latest`                                         |
+| 패키지 매니저 | pnpm                                                                           |                                                                  |
+| 스타일        | Tailwind CSS v4와 CSS 변수                                                     | 디자인 토큰은 `globals.css`의 CSS 변수로 둔다 (3장)              |
+| 폰트          | `next/font/google`로 Noto Sans KR(400/500/700/800), JetBrains Mono(400/500)    |                                                                  |
+| 테마          | `next-themes` (`attribute="class"`, 다크일 때 `.dark`)                         | 기본값은 system                                                  |
+| Notion        | `@notionhq/client` **v5.11 이상**, `Notion-Version: 2026-12-01`                | `pages.retrieveMarkdown`, `dataSources.query`                    |
+| 본문 렌더링   | `react-markdown`, `remark-gfm`, `rehype-raw`, `rehype-slug`, `@shikijs/rehype` | Notion-flavored Markdown(v2)의 확장 태그는 컴포넌트로 연결 (5.3) |
+| 댓글          | giscus (`@giscus/react`)                                                       |                                                                  |
+| 테스트        | Vitest                                                                         | 매퍼와 마크다운 변환 위주                                        |
+| 배포          | Vercel                                                                         |                                                                  |
+| 주기 작업     | GitHub Actions cron (`*/10 * * * *`)                                           | Vercel Hobby 크론은 하루 1회만 가능해서 쓰지 않는다              |
 
 > Next.js의 캐시 API는 버전마다 다르다(`unstable_cache`, `'use cache'`/`cacheTag`/`cacheLife` 등). **설치한 버전의 공식 문서를 먼저 확인**하고 6장의 원칙(데이터 캐시 600초, 태그 무효화)을 그 버전의 API로 구현한다.
 >
-> **결정 (Phase 0, Next.js 16.5.0 문서 확인):** `next.config.ts`에서 `cacheComponents: true`와 `partialPrefetching: true`를 켠다. 캐시 방식은 아래와 같다.
+> **결정 (Phase 0, Next.js 16.5.0 문서 확인):** `next.config.ts`에서 `cacheComponents: true`를 켠다. (`partialPrefetching`은 Phase 5에서 **껐다**. 아래 Phase 5 결정 참고) 캐시 방식은 아래와 같다.
+>
 > - 데이터 함수는 `'use cache'` + `cacheLife(CACHE_PROFILE)` + `cacheTag(...)`로 감싼다. `CACHE_PROFILE`(`"blog"`)과 태그 상수는 `src/lib/cache.ts`에 있다. `cacheLife`/`cacheTag`는 `'use cache'` 스코프 안에서 직접 호출해야 해서 상수만 모아 둔다.
 > - `blog` 프로필은 `next.config.ts`의 `cacheLife`에 정의한다(`stale 300`, `revalidate 600`, `expire 86400`). 600초 재검증은 이 값이 맡는다.
-> - Cache Components에서는 `export const revalidate`, `dynamic`, `fetchCache` 같은 라우트 세그먼트 설정을 쓰면 에러가 난다. 6장의 "페이지 revalidate = 600초"는 **데이터 캐시의 `cacheLife`로 대신한다.** `dynamicParams`와 `generateStaticParams`는 Phase 5에서 "ISR with Cache Components" 가이드를 보고 정한다.
+> - Cache Components에서는 `export const revalidate`, `dynamic`, `fetchCache` 같은 라우트 세그먼트 설정을 쓰면 에러가 난다. 6장의 "페이지 revalidate = 600초"는 **데이터 캐시의 `cacheLife`로 대신한다.** `dynamicParams`는 Cache Components에서 쓸 수 없고(없는 slug는 `notFound()`로 처리), `generateStaticParams`는 Phase 5에서 정했다(Phase 5 결정 참고).
 > - 태그 무효화는 Route Handler에서 `revalidateTag(tag, 'max')`를 쓴다(두 번째 인자 필수, stale-while-revalidate). `updateTag`는 Server Action에서만 되므로 웹훅과 `/api/revalidate`에는 쓰지 않는다.
 > - `typecheck` 스크립트는 `next typegen && tsc --noEmit`이다(`PageProps`, `LayoutProps` 타입이 typegen으로 생성된다).
 > - 설치된 Next.js 문서는 `node_modules/next/dist/docs/`에 있다. Next.js 코드를 쓰기 전에 여기를 먼저 확인한다.
@@ -51,17 +52,17 @@ Notion을 CMS로 쓰는 개인 기술 블로그. Next.js(App Router)로 새로 �
 
 ### 2.2 DB 스키마
 
-| 속성명 | 타입 | 필수 | 용도 |
-|---|---|---|---|
-| `title` | title | ✔ | 글 제목 |
-| `id` | **ID**(unique_id, 자동 증가) | ✔ | URL `/{번호}`. 예: `/12`. **직접 쓰지 않는다** (2.4) |
-| `date` | date | ✔ | 발행일. 내림차순 정렬 |
-| `category` | select | ✔ | Backend / Spring / Database / Infra / CS / 회고 … |
-| `summary` | rich_text | | 카드 요약, meta description |
-| `thumbnail` | files | | 카드 썸네일. 없으면 페이지 cover를 쓰고, 그것도 없으면 썸네일 없음 |
-| `tags` | multi_select | | 화면에는 아직 안 쓴다. SEO 키워드용 |
-| `status` | select | ✔ | `Public`만 노출. `Draft`, `Private`는 숨김 |
-| `type` | select | ✔ | `Post`는 목록에 나옴. `Page`(About 같은 정적 페이지)는 목록에서 빠지고 `/{slug}`로만 접근 |
+| 속성명      | 타입                         | 필수 | 용도                                                                                      |
+| ----------- | ---------------------------- | ---- | ----------------------------------------------------------------------------------------- |
+| `title`     | title                        | ✔    | 글 제목                                                                                   |
+| `id`        | **ID**(unique_id, 자동 증가) | ✔    | URL `/{번호}`. 예: `/12`. **직접 쓰지 않는다** (2.4)                                      |
+| `date`      | date                         | ✔    | 발행일. 내림차순 정렬                                                                     |
+| `category`  | select                       | ✔    | Backend / Spring / Database / Infra / CS / 회고 …                                         |
+| `summary`   | rich_text                    |      | 카드 요약, meta description                                                               |
+| `thumbnail` | files                        |      | 카드 썸네일. 없으면 페이지 cover를 쓰고, 그것도 없으면 썸네일 없음                        |
+| `tags`      | multi_select                 |      | 화면에는 아직 안 쓴다. SEO 키워드용                                                       |
+| `status`    | select                       | ✔    | `Public`만 노출. `Draft`, `Private`는 숨김                                                |
+| `type`      | select                       | ✔    | `Post`는 목록에 나옴. `Page`(About 같은 정적 페이지)는 목록에서 빠지고 `/{slug}`로만 접근 |
 
 - `status`를 Notion의 status 타입이 아니라 **select**로 두는 이유: 2026-12-01 버전에서 status 필터가 그룹 필터로 바뀌는 등 동작이 달라져서 select가 단순하다.
 - 속성명은 코드의 `NOTION_PROPS` 상수 한 곳에서 관리한다.
@@ -96,6 +97,7 @@ Notion을 CMS로 쓰는 개인 기술 블로그. Next.js(App Router)로 새로 �
 - **파일 URL:** Notion에 올린 파일(`type: "file"`) URL은 **1시간 뒤 만료된다.** 캐시하거나 HTML에 그대로 넣으면 안 된다. 4장의 이미지 프록시를 거친다. `type: "external"` URL은 만료되지 않으므로 그대로 쓴다.
 
 참고 문서:
+
 - https://developers.notion.com/reference/retrieve-page-markdown
 - https://developers.notion.com/guides/data-apis/notion-flavored-markdown
 - https://developers.notion.com/guides/get-started/upgrade-guide-2026-12-01
@@ -111,18 +113,42 @@ Notion을 CMS로 쓰는 개인 기술 블로그. Next.js(App Router)로 새로 �
 
 ```css
 :root {
-  --bg:#f6f7f9; --surface:#ffffff; --text:#111827; --text-2:#374151; --text-3:#4b5563;
-  --muted:#6b7280; --border:#e5e7eb; --border-strong:#d1d5db; --border-hover:#c9cfd8;
-  --soft:#f3f4f6; --thumb:#eef0f3; --code-bg:#111827; --code-border:#111827;
-  --accent:#2563eb; --accent-text:#2563eb; --accent-soft:#2563eb14; /* 8% */
-  --on-accent:#ffffff;
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --text: #111827;
+  --text-2: #374151;
+  --text-3: #4b5563;
+  --muted: #6b7280;
+  --border: #e5e7eb;
+  --border-strong: #d1d5db;
+  --border-hover: #c9cfd8;
+  --soft: #f3f4f6;
+  --thumb: #eef0f3;
+  --code-bg: #111827;
+  --code-border: #111827;
+  --accent: #2563eb;
+  --accent-text: #2563eb;
+  --accent-soft: #2563eb14; /* 8% */
+  --on-accent: #ffffff;
 }
 .dark {
-  --bg:#0f1115; --surface:#171a21; --text:#e6e8eb; --text-2:#c9cdd4; --text-3:#a8aeb8;
-  --muted:#8f96a2; --border:#262b35; --border-strong:#363c48; --border-hover:#444b59;
-  --soft:#222630; --thumb:#20242c; --code-bg:#0b0d11; --code-border:#262b35;
-  --accent:#2563eb; --accent-text:#60a5fa; --accent-soft:#60a5fa26; /* 15% */
-  --on-accent:#ffffff;
+  --bg: #0f1115;
+  --surface: #171a21;
+  --text: #e6e8eb;
+  --text-2: #c9cdd4;
+  --text-3: #a8aeb8;
+  --muted: #8f96a2;
+  --border: #262b35;
+  --border-strong: #363c48;
+  --border-hover: #444b59;
+  --soft: #222630;
+  --thumb: #20242c;
+  --code-bg: #0b0d11;
+  --code-border: #262b35;
+  --accent: #2563eb;
+  --accent-text: #60a5fa;
+  --accent-soft: #60a5fa26; /* 15% */
+  --on-accent: #ffffff;
 }
 ```
 
@@ -230,33 +256,33 @@ Tailwind v4에서는 `@theme inline`으로 위 변수를 색상 토큰(`bg-surfa
 
 ```ts
 export type PostMeta = {
-  id: string;            // Notion page id
-  slug: string;          // String(unique_id.number), 예: "12"
+  id: string; // Notion page id
+  slug: string; // String(unique_id.number), 예: "12"
   title: string;
-  date: string;          // ISO yyyy-mm-dd
+  date: string; // ISO yyyy-mm-dd
   category: string;
   summary: string;
   tags: string[];
-  type: 'Post' | 'Page';
+  type: "Post" | "Page";
   thumbnail: string | null; // 프록시 URL 또는 external URL
 };
 
 export type PostDetail = PostMeta & {
-  markdown: string;      // 이미지 URL을 프록시 URL로 바꾼 뒤의 마크다운
+  markdown: string; // 이미지 URL을 프록시 URL로 바꾼 뒤의 마크다운
   toc: { id: string; text: string; depth: 2 | 3 }[];
 };
 ```
 
 ### 5.2 함수
 
-| 함수 | 설명 | 캐시 태그 |
-|---|---|---|
-| `getAllPosts()` | Public 글 전체(Post와 Page). 내부용 | `posts` |
-| `getPosts()` | `type=Post`만, 날짜 내림차순 | `posts` |
-| `getPostBySlug(slug)` | slug(ID 번호)로 찾은 메타 + 마크다운 + 목차. 숫자가 아니거나, 없거나, 비공개면 `null` | `posts`, `post:{pageId}` |
-| `getCategories()` | `{ name, count }[]`. "전체" 포함 | `posts` |
-| `getAdjacentPosts(id)` | 이전 글과 다음 글 | `posts` |
-| `getRelatedPosts(id, n=3)` | 같은 카테고리 글 | `posts` |
+| 함수                       | 설명                                                                                  | 캐시 태그                |
+| -------------------------- | ------------------------------------------------------------------------------------- | ------------------------ |
+| `getAllPosts()`            | Public 글 전체(Post와 Page). 내부용                                                   | `posts`                  |
+| `getPosts()`               | `type=Post`만, 날짜 내림차순                                                          | `posts`                  |
+| `getPostBySlug(slug)`      | slug(ID 번호)로 찾은 메타 + 마크다운 + 목차. 숫자가 아니거나, 없거나, 비공개면 `null` | `posts`, `post:{pageId}` |
+| `getCategories()`          | `{ name, count }[]`. "전체" 포함                                                      | `posts`                  |
+| `getAdjacentPosts(id)`     | 이전 글과 다음 글                                                                     | `posts`                  |
+| `getRelatedPosts(id, n=3)` | 같은 카테고리 글                                                                      | `posts`                  |
 
 - 캐시 키와 태그는 **page id 기준**으로 정한다. 그래야 웹훅에서 slug를 찾지 않고 page id만으로 무효화할 수 있다.
 - `mapper.ts`: Notion 페이지 객체를 `PostMeta`로 바꾼다. 속성이 없거나 타입이 틀리면 기본값을 쓰고 경고 로그를 남긴다.
@@ -291,7 +317,7 @@ export type PostDetail = PostMeta & {
 
 - **페이지 설정:**
   - `/`와 `/[slug]` 모두 600초 재검증.
-  - `/[slug]`는 `generateStaticParams`로 기존 글을 미리 만들고, `dynamicParams = true`로 새 slug를 첫 요청 때 만든다. 재배포는 필요 없다.
+  - `/[slug]`는 `generateStaticParams`로 기존 글을 미리 만들고, 새 slug는 첫 요청 때 만들어 ISR 캐시에 저장한다(Cache Components에서는 `dynamicParams` 설정 없이 기본 동작). 재배포는 필요 없다. 자세한 내용은 Phase 5 결정 참고.
   - slug는 Notion ID 번호라서 바뀌지 않는다. 리다이렉트 처리는 필요 없다.
 - **`/api/revalidate`:**
   - `Authorization: Bearer ${REVALIDATE_SECRET}`를 확인한다.
@@ -351,14 +377,19 @@ export type PostDetail = PostMeta & {
 
 ```ts
 export const siteConfig = {
-  title: '[블로그 이름]',
-  description: '[블로그 설명]',
-  url: 'https://[도메인]',
-  author: { name: '[이름]', role: 'Backend Developer', bio: 'Java와 Spring으로 서비스를 만들며 배운 것을 기록합니다.', avatar: '/avatar.png' },
-  links: { github: 'https://github.com/[id]', email: 'mailto:[email]' },
+  title: "[블로그 이름]",
+  description: "[블로그 설명]",
+  url: "https://[도메인]",
+  author: {
+    name: "[이름]",
+    role: "Backend Developer",
+    bio: "Java와 Spring으로 서비스를 만들며 배운 것을 기록합니다.",
+    avatar: "/avatar.png",
+  },
+  links: { github: "https://github.com/[id]", email: "mailto:[email]" },
   pageSize: 6,
   revalidateSeconds: 600,
-  giscus: { repo: '', repoId: '', category: '', categoryId: '' }, // NEXT_PUBLIC_ 환경변수로 채움
+  giscus: { repo: "", repoId: "", category: "", categoryId: "" }, // NEXT_PUBLIC_ 환경변수로 채움
 } as const;
 ```
 
@@ -395,6 +426,7 @@ NEXT_PUBLIC_GISCUS_CATEGORY_ID=
 각 Phase가 끝나면 `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`가 통과해야 한다. 완료한 항목은 체크한다.
 
 ### Phase 0. 프로젝트 세팅
+
 - [x] `git init`, `.gitignore`(.env*, .next 등)
 - [x] `pnpm create next-app@latest` (TS, App Router, ESLint, Tailwind, `src/`, import alias `@/*`)
 - [x] Prettier, `typecheck` 스크립트(`tsc --noEmit`), Vitest
@@ -403,12 +435,14 @@ NEXT_PUBLIC_GISCUS_CATEGORY_ID=
 - **완료 기준:** 기본 페이지가 `pnpm dev`로 뜨고 build가 통과한다.
 
 ### Phase 1. 디자인 토큰과 레이아웃
+
 - [x] `globals.css`에 3.1 변수를 넣고 Tailwind `@theme`에 연결
 - [x] `next/font`(Noto Sans KR, JetBrains Mono), `next-themes`
 - [x] Header(테마 토글 포함), Footer, 컨테이너
 - **완료 기준:** 라이트/다크 전환이 되고 새로고침해도 깜빡이지 않는다. 모바일 폭에서 헤더가 깨지지 않는다.
 
 ### Phase 2. Notion 데이터 레이어 (먼저 사용자에게 2.1 준비를 요청)
+
 - [x] `client.ts`: 2026-12-01 버전, 동시 실행 제한, 429/529 재시도
 - [x] `dataSources.retrieve`로 속성 ID를 매핑하고 `filter_properties`를 적용
 - [x] `getAllPosts`/`getPosts`/`getCategories` + `mapper.ts` + 단위 테스트 (`unique_id.number`가 slug로 바뀌는지, prefix가 있어도 숫자만 쓰는지 포함)
@@ -418,6 +452,7 @@ NEXT_PUBLIC_GISCUS_CATEGORY_ID=
 - **완료 기준:** 스크립트나 테스트로 실제 DB의 글 목록과 본문 마크다운을 받아올 수 있다.
 
 ### Phase 3. 이미지 프록시
+
 - [x] `/api/notion-image`: UUID 검증, Public 소속 확인, 302와 Cache-Control
 - [x] 썸네일, 커버, 본문 이미지를 모두 프록시 URL로 바꾸기 (mapper와 `proxyUploadedImages`는 Phase 2에서 완료)
 - 구현 메모: 로직은 `lib/notion/image.ts`, 라우트는 `app/api/notion-image/route.ts`. `page`/`block` 중 정확히 하나만 받는다(아니면 400). 블록은 `parent`를 최대 10단계 따라 올라가 소속 페이지를 찾고(토글, 콜아웃, 컬럼 중첩 대응) Public 목록(`getAllPosts`)에 있어야 한다. 아니면 404. 페이지 속성은 2026-12-01 규칙대로 `filter_properties`에 thumbnail 속성 ID를 넣어 읽는다. 대상 URL은 http(s)만 허용한다.
@@ -425,17 +460,35 @@ NEXT_PUBLIC_GISCUS_CATEGORY_ID=
 - **완료 기준:** HTML 소스에 `X-Amz-` 서명 URL이 하나도 없다. 이미지가 잘 나온다.
 
 ### Phase 4. 목록 페이지
+
 - [ ] ProfileCard, CategoryNav, SearchInput, PostCard, Pagination, EmptyState
 - [ ] `PostListView`: URL 쿼리로 상태 관리(category/q/page), 6개씩
 - **완료 기준:** 디자인 `Main.dc.html`과 시각적으로 일치한다(라이트/다크). 필터, 검색, 페이지 이동이 URL과 맞물려 동작하고 뒤로가기도 된다.
 
 ### Phase 5. 상세 페이지
-- [ ] PostHeader, 대표 이미지, Markdown 렌더러(5.3), shiki 코드 블록
-- [ ] Toc(scroll spy), RelatedPosts, PrevNextNav, Comments(giscus, 테마 연동)
-- [ ] `generateStaticParams`, `dynamicParams`, `notFound()`
+
+- [x] PostHeader, 대표 이미지, Markdown 렌더러(5.3), shiki 코드 블록
+- [x] Toc(scroll spy), RelatedPosts, PrevNextNav, Comments(giscus, 테마 연동)
+- [x] `generateStaticParams`, `dynamicParams`, `notFound()`
 - **완료 기준:** fixture 글의 모든 블록이 깨지지 않고 디자인 `Post.dc.html`의 타이포그래피와 맞는다. 없는 slug는 404가 된다.
 
+**Phase 5 결정과 구현 메모**
+- **ISR 방식 ("ISR with Cache Components" 가이드 기준):**
+  - `generateStaticParams`는 `getAllPosts()`의 모든 Public 글(Post와 Page)을 돌려준다. 빈 배열은 빌드 에러라서 글이 하나도 없으면 `__placeholder__`를 넣고 페이지에서 `notFound()`로 처리한다.
+  - `dynamicParams`는 Cache Components에서 쓸 수 없다(route segment config). 목록에 없는 slug는 첫 요청 때 렌더링해서 ISR 캐시에 저장된다. 재배포는 필요 없다.
+  - **`partialPrefetching`을 끈다.** 켜면 새 slug의 첫 요청이 App Shell(200)로 나가서, 없는 slug(`/9999`, `/abc`)도 첫 요청은 404 상태 코드가 아니었다(두 번째부터 404). 끄고 `params`를 `<Suspense>` 밖에서 `await`하면(가이드의 `fallback: 'blocking'`에 해당) 첫 요청도 404다. 로컬 `pnpm start`에서 `/9999`, `/abc`가 첫 요청부터 404, 있는 글은 200임을 확인했다.
+  - 데이터는 Phase 2의 `'use cache'` + `cacheLife("blog")`(600초)가 갱신을 맡는다.
+- **Markdown 렌더링 (`Markdown.tsx`, `MarkdownAsync`):** remark-gfm, `remark-rehype(allowDangerousHtml)`, rehype-raw, rehype-sanitize(허용 목록: callout/toggle/columns/column/bookmark/unknown/span과 기본 HTML), rehype-slug(sanitize 뒤에 실행해서 id에 prefix가 안 붙는다), @shikijs/rehype(github-dark, 모르는 언어는 text) 순서다. 렌더 결과는 `'use cache'`로 캐시한다(없으면 shiki의 비동기 로딩 때문에 빌드가 "uncached data outside Suspense"로 실패한다).
+  - HTML 파서가 `<bookmark ... />` 같은 자기닫힘을 열린 태그로 읽어 뒤 내용을 삼키고, 문단에 붙은 `</toggle>`을 무시하는 문제가 있어서 `normalizeNotionTags`(`markdown.ts`)가 렌더 전에 정리한다. 자기닫힘 태그는 명시적으로 닫고, `<p />`는 지우고, 프록시 안 된 `<image>`는 `![](…)`로 바꾸고, 닫는 블록 태그 앞에는 빈 줄을 넣는다. 코드 펜스 안은 건드리지 않는다.
+  - 모르는 태그는 sanitize가 벗겨내고 자식만 남긴다. 개발 모드에서는 콘솔 경고를 남긴다. callout은 색과 아이콘 값을 쓰지 않고 디자인의 info 아이콘과 accent-soft 배경을 쓴다. bookmark/unknown은 링크 카드(http/https만)로 렌더링한다.
+  - 별도 `CodeBlock.tsx`는 만들지 않았다. 코드 블록은 shiki 플러그인과 `.prose-post pre` 스타일(배경은 `--code-bg`로 덮어씀)로 처리한다.
+- **`getAdjacentPosts`, `getRelatedPosts`:** `posts.ts`에 추가했고 계산은 `source.ts`의 순수 함수(`adjacentOf`, `relatedOf`)라 테스트한다. `type=Page` 글에는 이전/다음 글과 관련 글을 보여주지 않는다.
+- **Comments:** `@giscus/react`. `site.config.ts`의 `giscus`가 `NEXT_PUBLIC_GISCUS_*`를 읽는다. 네 값이 모두 있어야 렌더링하고, 아니면 디자인의 점선 박스 자리에 안내 문구를 보여준다. 테마는 `useTheme().resolvedTheme`.
+- **Toc:** `getPostBySlug`가 만든 목차(`extractToc`, github-slugger)와 렌더된 헤딩 id(rehype-slug)가 같은 슬러거라 한글 헤딩도 일치한다. aside는 `lg` 이상에서 sticky.
+- 하지 않은 것: `generateMetadata`와 OG(Phase 7).
+
 ### Phase 6. 갱신
+
 - [ ] 캐시 래퍼와 태그(`posts`, `post:{id}`) 적용, revalidate 600
 - [ ] `/api/revalidate` + 테스트
 - [ ] `/api/webhooks/notion`: 검증 토큰 처리, 서명 검증, 이벤트별 무효화 + 테스트(서명 픽스처)
@@ -443,9 +496,13 @@ NEXT_PUBLIC_GISCUS_CATEGORY_ID=
 - **완료 기준:** 로컬 `pnpm build && pnpm start`에서 `/api/revalidate`를 호출하면 노션 수정 사항이 반영된다.
 
 ### Phase 7. SEO
+
 - [ ] metadata, opengraph-image, sitemap, robots, RSS, 404
 
 ### Phase 8. 배포와 검증 (사용자와 함께)
+
+- [ ] `site.config.ts`의 `[대괄호]` 값(블로그 이름, 이름, 도메인, GitHub/Email 링크)을 실제 값으로 교체 (사용자가 입력, 배포 도메인 확정 후)
+- [ ] 아바타 이미지 `public/avatar.png` 추가 (없으면 ProfileCard가 아이콘 플레이스홀더를 씀)
 - [ ] Vercel 프로젝트 생성, 환경변수 등록, 도메인 연결
 - [ ] Notion 웹훅 구독 등록(배포 URL `/api/webhooks/notion`), 검증 토큰 처리
 - [ ] GitHub Secrets(`REVALIDATE_SECRET`, `SITE_URL`) 등록
