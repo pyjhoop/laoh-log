@@ -26,6 +26,14 @@ Notion을 CMS로 쓰는 개인 기술 블로그. Next.js(App Router)로 새로 �
 | 주기 작업 | GitHub Actions cron (`*/10 * * * *`) | Vercel Hobby 크론은 하루 1회만 가능해서 쓰지 않는다 |
 
 > Next.js의 캐시 API는 버전마다 다르다(`unstable_cache`, `'use cache'`/`cacheTag`/`cacheLife` 등). **설치한 버전의 공식 문서를 먼저 확인**하고 6장의 원칙(데이터 캐시 600초, 태그 무효화)을 그 버전의 API로 구현한다.
+>
+> **결정 (Phase 0, Next.js 16.5.0 문서 확인):** `next.config.ts`에서 `cacheComponents: true`와 `partialPrefetching: true`를 켠다. 캐시 방식은 아래와 같다.
+> - 데이터 함수는 `'use cache'` + `cacheLife(CACHE_PROFILE)` + `cacheTag(...)`로 감싼다. `CACHE_PROFILE`(`"blog"`)과 태그 상수는 `src/lib/cache.ts`에 있다. `cacheLife`/`cacheTag`는 `'use cache'` 스코프 안에서 직접 호출해야 해서 상수만 모아 둔다.
+> - `blog` 프로필은 `next.config.ts`의 `cacheLife`에 정의한다(`stale 300`, `revalidate 600`, `expire 86400`). 600초 재검증은 이 값이 맡는다.
+> - Cache Components에서는 `export const revalidate`, `dynamic`, `fetchCache` 같은 라우트 세그먼트 설정을 쓰면 에러가 난다. 6장의 "페이지 revalidate = 600초"는 **데이터 캐시의 `cacheLife`로 대신한다.** `dynamicParams`와 `generateStaticParams`는 Phase 5에서 "ISR with Cache Components" 가이드를 보고 정한다.
+> - 태그 무효화는 Route Handler에서 `revalidateTag(tag, 'max')`를 쓴다(두 번째 인자 필수, stale-while-revalidate). `updateTag`는 Server Action에서만 되므로 웹훅과 `/api/revalidate`에는 쓰지 않는다.
+> - `typecheck` 스크립트는 `next typegen && tsc --noEmit`이다(`PageProps`, `LayoutProps` 타입이 typegen으로 생성된다).
+> - 설치된 Next.js 문서는 `node_modules/next/dist/docs/`에 있다. Next.js 코드를 쓰기 전에 여기를 먼저 확인한다.
 
 ---
 
@@ -377,11 +385,11 @@ NEXT_PUBLIC_GISCUS_CATEGORY_ID=
 각 Phase가 끝나면 `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`가 통과해야 한다. 완료한 항목은 체크한다.
 
 ### Phase 0. 프로젝트 세팅
-- [ ] `git init`, `.gitignore`(.env*, .next 등)
-- [ ] `pnpm create next-app@latest` (TS, App Router, ESLint, Tailwind, `src/`, import alias `@/*`)
-- [ ] Prettier, `typecheck` 스크립트(`tsc --noEmit`), Vitest
-- [ ] 설치한 Next.js 버전의 캐시 API를 확인하고 `lib/cache.ts`의 방식을 정해서 이 문서 1장 비고에 적는다
-- [ ] `.env.example`, `site.config.ts`
+- [x] `git init`, `.gitignore`(.env*, .next 등)
+- [x] `pnpm create next-app@latest` (TS, App Router, ESLint, Tailwind, `src/`, import alias `@/*`)
+- [x] Prettier, `typecheck` 스크립트(`tsc --noEmit`), Vitest
+- [x] 설치한 Next.js 버전의 캐시 API를 확인하고 `lib/cache.ts`의 방식을 정해서 이 문서 1장 비고에 적는다
+- [x] `.env.example`, `site.config.ts`
 - **완료 기준:** 기본 페이지가 `pnpm dev`로 뜨고 build가 통과한다.
 
 ### Phase 1. 디자인 토큰과 레이아웃
