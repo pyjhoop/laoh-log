@@ -3,7 +3,7 @@
 Notion을 CMS로 쓰는 개인 기술 블로그. Next.js(App Router)로 새로 만들고, Notion **공식 API**로 글을 가져오며, 새 글과 수정 사항은 **10분 안에** 사이트에 반영된다.
 
 - 참고 프로젝트: [morethan-log](https://github.com/morethanmin/morethan-log). 구조만 참고한다. 그 프로젝트는 비공식 API(`notion-client`, `react-notion-x`)와 Pages Router를 쓰지만, 이 프로젝트는 쓰지 않는다.
-- 디자인 원본: `docs/design/Main.dc.html`(목록), `docs/design/Post.dc.html`(상세). 캔버스 원본은 https://claude.ai/artifact/HB3ZyUzyHHN6fynP41KVHw 에 있다.
+- 디자인 원본: `docs/design/Main.dc.html`(목록), `docs/design/Post.dc.html`(상세). 캔버스 원본은 https://claude.ai/artifact/HB3ZyUzyHHN6fynP41KVHw 에 있다. 목록은 캔버스의 "글 목록 v3 (3단, 보라)" 보드가 `Main.dc.html`에 해당한다(3.4).
   - 이 파일들은 디자인 툴용 HTML이다(`<x-dc>`, `{{ }}` 템플릿, `<sc-for>`). 그대로 쓰지 말고 **마크업, 인라인 스타일, CSS 변수, 문구를 참고해서** React 컴포넌트로 다시 만든다.
 - 개발 순서는 맨 아래 **9. 개발 단계**를 따른다. 각 단계의 체크박스를 채워 가며 진행한다.
 
@@ -126,9 +126,9 @@ Notion을 CMS로 쓰는 개인 기술 블로그. Next.js(App Router)로 새로 �
   --thumb: #eef0f3;
   --code-bg: #111827;
   --code-border: #111827;
-  --accent: #2563eb;
-  --accent-text: #2563eb;
-  --accent-soft: #2563eb14; /* 8% */
+  --accent: #7c3aed;
+  --accent-text: #7c3aed;
+  --accent-soft: #7c3aed14; /* 8% */
   --on-accent: #ffffff;
 }
 .dark {
@@ -145,9 +145,9 @@ Notion을 CMS로 쓰는 개인 기술 블로그. Next.js(App Router)로 새로 �
   --thumb: #20242c;
   --code-bg: #0b0d11;
   --code-border: #262b35;
-  --accent: #2563eb;
-  --accent-text: #60a5fa;
-  --accent-soft: #60a5fa26; /* 15% */
+  --accent: #7c3aed;
+  --accent-text: #a78bfa;
+  --accent-soft: #a78bfa26; /* 15% */
   --on-accent: #ffffff;
 }
 ```
@@ -173,19 +173,27 @@ Tailwind v4에서는 `@theme inline`으로 위 변수를 색상 토큰(`bg-surfa
 
 ### 3.4 목록 페이지 `/` (`docs/design/Main.dc.html`)
 
-- `main`은 flex-wrap, gap 32px, padding `40px 32px 64px`.
-  - **aside**(`flex: 1 1 280px`):
-    - `ProfileCard`(`id="about"`): 56px 원형 아바타, 이름(17px bold), 직함, 소개(14px, line-height 1.65), GitHub와 Email 버튼(2열, 높이 44px). 내용은 `site.config.ts`에서 읽는다.
-    - `CategoryNav`: 소제목 "카테고리"(13px, muted, bold). "전체"와 카테고리별 버튼에 글 개수를 표시한다. 선택된 버튼은 `--accent` 배경, `--on-accent` 글자, bold.
-  - **본문**(`flex: 999 1 560px`):
-    - 제목줄: H1(32px, 800)은 "전체 글" 또는 카테고리 이름. 부제(15px, muted)는 "N개의 글", 검색 중이면 `"q" 검색 결과 N개`.
-    - 오른쪽에 검색창: 320px, 높이 44px, 돋보기 아이콘, placeholder "제목, 내용 검색".
-    - `PostCard` 목록(gap 16px): padding `24px 28px`. 위에 카테고리 배지(soft 배경, 12px, 600)와 날짜(`YYYY.MM.DD`, 13px), 제목(20px, 700, line-height 1.45), 요약(15px, line-height 1.65, text-3). 썸네일이 있으면 오른쪽에 200×124, radius 12.
+> 2026-12-08 목록을 **v3(3단 위젯 레이아웃, 보라 강조색)**로 바꿨다. 캔버스의 "글 목록 v3 (3단, 보라)" 보드가 원본이고, 이전 목록(v1)과 한 열 제안(v2) 보드는 참고용으로 남겨 두었다.
+
+- `main`은 flex-wrap, gap 24px, padding `32px 32px 64px`. 세 단 모두 카드(surface, border, radius 16)로 된 위젯을 쌓는다.
+  - **왼쪽 aside**(`flex: 1 1 250px`, gap 16px):
+    - `ProfileCard`(`id="about"`): 가운데 정렬. 92px 둥근 사각형(radius 24) 아바타에 `--accent` 3px 테두리, 이름(18px, 800), 직함(13px, muted), 소개(14px, line-height 1.65), GitHub·Email·RSS(`/feed.xml`) 아이콘 버튼(44×44). 내용은 `site.config.ts`에서 읽는다.
+    - `SearchInput`: 카드 안의 검색창. 높이 44px, 돋보기 아이콘, placeholder "제목, 내용 검색".
+    - `CategoryNav`: 위젯 제목 "카테고리"(LayoutGrid 아이콘). 버튼마다 폴더 아이콘, 이름, 글 개수(mono 12px). 선택된 버튼은 `--accent-soft` 배경, `--accent-text` 글자, bold.
+    - 위젯 제목(`WidgetTitle`)은 accent-text 아이콘 16px + 14px bold + 아래 구분선.
+  - **가운데**(`flex: 999 1 560px`, gap 16px):
+    - 제목줄: H1(26px, 800)은 "전체 글", 카테고리 이름, 또는 날짜를 골랐으면 "M월 D일 글". 옆에 `(N)`(16px, muted). 아래 border-strong 구분선. 필터가 걸려 있으면 오른쪽에 조건(`카테고리 · YYYY.MM.DD · "q"`)과 "전체 보기" 버튼.
+    - `PostCard`(padding `24px 28px`): 제목(20px, 700) + 최근 7일 안의 글이면 **NEW** 배지(accent 배경, 11px, 800). 요약(15px, line-height 1.7, 두 줄까지). 구분선 아래 메타 줄(13px): 폴더 아이콘 + 카테고리(accent-text, 600), 달력 아이콘 + 날짜(mono 12px). 썸네일이 있으면 오른쪽에 168×112 이상, radius 12. hover 때 제목이 accent-text.
     - 결과가 없으면 점선 박스에 "검색 결과가 없습니다."
-    - `Pagination`: 한 페이지 **6개**. 이전/다음 아이콘 버튼과 숫자 버튼. 현재 페이지는 accent로 채운다.
+    - `Pagination`: 한 페이지 **6개**. 44px 네모 이전/다음 아이콘 버튼과 숫자 버튼. 현재 페이지는 accent로 채운다.
+  - **오른쪽 aside**(`flex: 1 1 250px`, gap 16px). 좁은 화면에서 아래로 내려가면 `auto-fit minmax(250px, 1fr)` 그리드라 위젯이 나란히 선다:
+    - `Calendar`: 위젯 제목 "캘린더". `« 2026/12 »`로 달을 넘긴다(로컬 상태). 일요일 시작, 일요일 머리글은 빨강. 글을 쓴 날은 accent-soft 배경 + accent-text bold 버튼이고, 누르면 `?date=`로 그날 글만 보고 다시 누르면 해제한다. 고른 날은 accent로 채우고, 오늘은 accent-text 테두리. 칸 높이는 34px(폭 때문에 44px 규칙의 예외). 아래에 범례 "글을 쓴 날. 누르면 그날 글만 봅니다."
+    - `RecentPosts`: 위젯 제목 "최근 글". 최신 5개의 제목(14px, 두 줄까지)과 날짜(mono 12px).
+  - 방문자 수, 최근 댓글, 태그, 방명록 위젯은 넣지 않는다(10장).
 - 필터, 검색, 페이지 이동은 **클라이언트에서** 처리한다.
   - 서버는 Public Post 메타데이터 전체를 props로 넘긴다.
-  - 상태는 URL 쿼리(`?category=Spring&q=redis&page=2`)에 두고 `useSearchParams`로 읽는다. Suspense로 감싼다.
+  - 상태는 URL 쿼리(`?category=Spring&date=2026-12-02&q=redis&page=2`)에 두고 `useSearchParams`로 읽는다. Suspense로 감싼다. 카테고리, 날짜, 검색은 함께 걸 수 있다.
+  - "오늘"(NEW 배지, 캘린더 표시)은 브라우저 로컬 날짜로 계산한다. 목록은 `useSearchParams` 때문에 클라이언트에서 렌더링되므로 ISR 캐시 시점과 무관하다.
   - 서버 컴포넌트에서 `searchParams`를 읽지 않는다. 읽으면 동적 렌더링이 되어 ISR이 깨진다.
   - 검색 대상은 title, summary, tags.
 
@@ -461,9 +469,11 @@ NEXT_PUBLIC_GISCUS_CATEGORY_ID=
 
 ### Phase 4. 목록 페이지
 
-- [ ] ProfileCard, CategoryNav, SearchInput, PostCard, Pagination, EmptyState
-- [ ] `PostListView`: URL 쿼리로 상태 관리(category/q/page), 6개씩
+- [x] ProfileCard, CategoryNav, SearchInput, PostCard, Pagination, EmptyState
+- [x] `PostListView`: URL 쿼리로 상태 관리(category/q/page), 6개씩
+- [x] 목록 v3(2026-12-08): 3단 레이아웃, 보라 강조색, `Calendar`(`?date=` 필터), `RecentPosts`, NEW 배지, `WidgetTitle`
 - **완료 기준:** 디자인 `Main.dc.html`과 시각적으로 일치한다(라이트/다크). 필터, 검색, 페이지 이동이 URL과 맞물려 동작하고 뒤로가기도 된다.
+- 구현 메모: 순수 로직은 `lib/list.ts`(쿼리 파싱/생성, `filterList`, `countByDate`, `paginate`)와 `lib/calendar.ts`(달력 칸, 달 이동, `isRecent`)이고 테스트는 `tests/list.test.ts`, `tests/calendar.test.ts`. 강조색 변경은 `globals.css` 토큰, OG 이미지(`lib/og.tsx`), `Post.dc.html` 기본값에도 반영했다.
 
 ### Phase 5. 상세 페이지
 

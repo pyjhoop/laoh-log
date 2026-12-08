@@ -3,11 +3,11 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 type Props = { page: number; totalPages: number; onGo: (page: number) => void };
 
 const base = "rounded-control flex h-11 items-center justify-center border";
-const idle = "border-border bg-surface text-text-2";
+const idle = "border-border bg-surface text-text-2 enabled:hover:bg-soft";
 
 export function Pagination({ page, totalPages, onGo }: Props) {
   return (
-    <nav aria-label="페이지 이동" className="flex items-center justify-center gap-1.5 pt-4">
+    <nav aria-label="페이지 이동" className="flex items-center justify-center gap-2 pt-4">
       <button
         type="button"
         aria-label="이전 페이지"

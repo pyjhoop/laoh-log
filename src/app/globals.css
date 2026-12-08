@@ -15,9 +15,9 @@
   --thumb: #eef0f3;
   --code-bg: #111827;
   --code-border: #111827;
-  --accent: #2563eb;
-  --accent-text: #2563eb;
-  --accent-soft: #2563eb14; /* 8% */
+  --accent: #7c3aed;
+  --accent-text: #7c3aed;
+  --accent-soft: #7c3aed14; /* 8% */
   --on-accent: #ffffff;
   color-scheme: light;
 }
@@ -36,9 +36,9 @@
   --thumb: #20242c;
   --code-bg: #0b0d11;
   --code-border: #262b35;
-  --accent: #2563eb;
-  --accent-text: #60a5fa;
-  --accent-soft: #60a5fa26; /* 15% */
+  --accent: #7c3aed;
+  --accent-text: #a78bfa;
+  --accent-soft: #a78bfa26; /* 15% */
   --on-accent: #ffffff;
   color-scheme: dark;
 }

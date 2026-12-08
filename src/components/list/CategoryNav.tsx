@@ -1,3 +1,6 @@
+import { Folder, LayoutGrid } from "lucide-react";
+import { WidgetTitle } from "./WidgetTitle";
+
 type Props = {
   categories: { name: string; count: number }[];
   active: string;
@@ -8,11 +11,11 @@ export function CategoryNav({ categories, active, onPick }: Props) {
   return (
     <nav
       aria-label="카테고리"
-      className="bg-surface border-border rounded-card flex flex-col gap-1 border p-4"
+      className="bg-surface border-border rounded-card flex flex-col gap-0.5 border px-4 pt-5 pb-3.5"
     >
-      <h2 className="text-muted m-0 px-3 pt-1 pb-2.5 text-[13px] font-bold tracking-[0.04em]">
+      <WidgetTitle icon={LayoutGrid} className="mb-2.5">
         카테고리
-      </h2>
+      </WidgetTitle>
       {categories.map((c) => {
         const on = c.name === active;
         return (
@@ -21,12 +24,17 @@ export function CategoryNav({ categories, active, onPick }: Props) {
             type="button"
             aria-pressed={on}
             onClick={() => onPick(c.name)}
-            className={`rounded-control flex min-h-11 items-center justify-between border-0 px-3 text-left text-[15px] ${
-              on ? "bg-accent text-on-accent font-bold" : "text-text-2 hover:bg-soft font-medium"
+            className={`rounded-control flex min-h-10 items-center gap-2.5 border-0 px-2 text-left text-[15px] ${
+              on
+                ? "bg-accent-soft text-accent-text font-bold"
+                : "text-text-2 hover:bg-soft bg-transparent font-medium"
             }`}
           >
-            <span>{c.name}</span>
-            <span className={`text-[13px] ${on ? "text-on-accent" : "text-muted"}`}>{c.count}</span>
+            <Folder size={16} aria-hidden className="shrink-0 opacity-80" />
+            <span className="flex-1">{c.name}</span>
+            <span className={`font-mono text-xs ${on ? "text-accent-text" : "text-muted"}`}>
+              {c.count}
+            </span>
           </button>
         );
       })}

@@ -1,11 +1,11 @@
-import { Mail } from "lucide-react";
+import { Mail, Rss } from "lucide-react";
 import { siteConfig } from "@/site.config";
 
 function GithubIcon() {
   return (
     <svg
-      width="16"
-      height="16"
+      width="18"
+      height="18"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -21,38 +21,40 @@ function GithubIcon() {
 }
 
 const linkClass =
-  "border-border text-text-2 rounded-control flex h-11 flex-1 items-center justify-center gap-1.5 border text-sm font-medium";
+  "border-border text-text-2 hover:bg-soft rounded-control flex size-11 items-center justify-center border";
 
 export function ProfileCard() {
   const { author, links } = siteConfig;
   return (
     <section
       id="about"
-      className="bg-surface border-border rounded-card flex scroll-mt-4 flex-col gap-4 border p-6"
+      aria-label="소개"
+      className="bg-surface border-border rounded-card flex scroll-mt-4 flex-col items-center gap-3.5 border px-6 pt-7 pb-6 text-center"
     >
-      <div className="flex items-center gap-3.5">
+      <div className="border-accent size-[92px] rounded-3xl border-[3px] p-1">
         {/* eslint-disable-next-line @next/next/no-img-element -- 정적 SVG라 최적화 불필요 */}
         <img
           src={author.avatar}
           alt={`${author.name} 캐릭터`}
-          width={56}
-          height={56}
-          className="size-14 rounded-full object-cover"
+          width={78}
+          height={78}
+          className="bg-soft size-full rounded-[18px] object-cover"
         />
-        <div className="flex flex-col gap-0.5">
-          <strong className="text-[17px]">{author.name}</strong>
-          <span className="text-muted text-sm">{author.role}</span>
-        </div>
+      </div>
+      <div className="flex flex-col gap-0.5">
+        <strong className="text-lg font-extrabold">{author.name}</strong>
+        <span className="text-muted text-[13px]">{author.role}</span>
       </div>
       <p className="text-text-3 m-0 text-sm leading-[1.65]">{author.bio}</p>
       <div className="flex gap-2">
-        <a href={links.github} className={linkClass}>
+        <a href={links.github} aria-label="GitHub" className={linkClass}>
           <GithubIcon />
-          GitHub
         </a>
-        <a href={links.email} className={linkClass}>
-          <Mail size={16} aria-hidden />
-          Email
+        <a href={links.email} aria-label="Email" className={linkClass}>
+          <Mail size={18} aria-hidden />
+        </a>
+        <a href="/feed.xml" aria-label="RSS 피드" className={linkClass}>
+          <Rss size={18} aria-hidden />
         </a>
       </div>
     </section>

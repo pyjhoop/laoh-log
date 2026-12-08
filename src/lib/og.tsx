@@ -56,7 +56,7 @@ export async function renderOgImage(slug?: string) {
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-        <div style={{ width: 16, height: 16, borderRadius: 999, background: "#2563eb" }} />
+        <div style={{ width: 16, height: 16, borderRadius: 999, background: "#7c3aed" }} />
         <div style={{ fontSize: 32, fontWeight: 800 }}>{brand}</div>
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
@@ -67,8 +67,8 @@ export async function renderOgImage(slug?: string) {
               alignSelf: "flex-start",
               padding: "6px 18px",
               borderRadius: 999,
-              background: "#2563eb14",
-              color: "#2563eb",
+              background: "#7c3aed14",
+              color: "#7c3aed",
               fontSize: 28,
               fontWeight: 700,
             }}

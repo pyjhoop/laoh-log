@@ -140,10 +140,10 @@ public class HistoryService {
   </footer>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"accent":{"editor":"color","default":"#2563eb","options":["#2563eb","#0f766e","#7c3aed","#111827"]},"$preview":{"width":1440,"height":2600}}'>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"accent":{"editor":"color","default":"#7c3aed","options":["#7c3aed","#2563eb","#0f766e","#111827"]},"$preview":{"width":1440,"height":2600}}'>
 const ACCENTS = { '#2563eb': '#60a5fa', '#0f766e': '#2dd4bf', '#7c3aed': '#a78bfa', '#111827': '#e6e8eb' };
 function themeVals(self) {
-  const accent = (self.props.accent ?? '#2563eb').toLowerCase();
+  const accent = (self.props.accent ?? '#7c3aed').toLowerCase();
   const st = self.state || {};
   const dark = st.dark ?? (self.props.dark ?? false);
   const lightText = ACCENTS[accent] || accent;

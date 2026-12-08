@@ -10,7 +10,7 @@ export default async function Home() {
   const [posts, categories] = await Promise.all([getPosts(), getCategories()]);
 
   return (
-    <Container className="flex flex-wrap items-start gap-8 pt-10 pb-16">
+    <Container className="flex flex-wrap items-start gap-6 pt-8 pb-16">
       <Suspense fallback={<div className="min-h-[60vh] flex-1" aria-hidden />}>
         <PostListView posts={posts} categories={categories} pageSize={siteConfig.pageSize} />
       </Suspense>
