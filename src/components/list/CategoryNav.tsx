@@ -1,5 +1,5 @@
 import { Folder, LayoutGrid } from "lucide-react";
-import { WidgetTitle } from "./WidgetTitle";
+import { WidgetTitle } from "@/components/common/WidgetTitle";
 
 type Props = {
   categories: { name: string; count: number }[];

@@ -7,7 +7,7 @@ import {
   shiftMonth,
   type YearMonth,
 } from "@/lib/calendar";
-import { WidgetTitle } from "./WidgetTitle";
+import { WidgetTitle } from "@/components/common/WidgetTitle";
 
 type Props = {
   counts: Map<string, number>;

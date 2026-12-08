@@ -2,7 +2,7 @@ import { FileText } from "lucide-react";
 import Link from "next/link";
 import { formatDate } from "@/lib/date";
 import type { PostMeta } from "@/lib/notion/mapper";
-import { WidgetTitle } from "./WidgetTitle";
+import { WidgetTitle } from "@/components/common/WidgetTitle";
 
 export function RecentPosts({ posts }: { posts: PostMeta[] }) {
   if (posts.length === 0) return null;

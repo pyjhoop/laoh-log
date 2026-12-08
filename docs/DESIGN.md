@@ -199,13 +199,16 @@ Tailwind v4에서는 `@theme inline`으로 위 변수를 색상 토큰(`bg-surfa
 
 ### 3.5 상세 페이지 `/[slug]` (`docs/design/Post.dc.html`)
 
-- `main`은 flex-wrap. 본문(`flex: 999 1 640px`)과 aside(`flex: 1 1 260px`, `padding-top: 68px`).
+> 2026-12-08 목록 v3에 맞춰 상세도 v3로 바꿨다. 캔버스의 "글 상세 v3" 보드가 원본이다.
+
+- `main`은 flex-wrap, gap 24px, padding `32px 32px 64px`. 본문(`flex: 999 1 640px`, gap 16px)과 aside(`flex: 1 1 280px`, gap 16px, `lg` 이상에서 sticky `top: 24px`, `padding-top: 60px`).
 - 본문 열 구성:
-  1. "← 목록으로" 링크(15px, text-3)
-  2. `article` 카드: radius 20px, padding `56px clamp(24px, 6vw, 72px)`.
-     - 카테고리 배지: accent-soft 배경, accent-text 글자, 13px, 700. 누르면 `/?category=X`로 간다.
+  1. "← 목록으로" 링크(15px, 500, text-3, hover 때 accent-text)
+  2. `article` 카드(`id="post-article"`, 목차의 읽은 정도 기준): radius 20px, padding `48px clamp(24px, 6vw, 72px) 56px`.
+     - 머리 영역 아래에 구분선(padding-bottom 24px).
+     - 카테고리 배지: 폴더 아이콘 + 이름, accent-soft 배경, accent-text 글자, 13px, 700. 누르면 `/?category=X`로 간다.
      - H1: 38px, 800, line-height 1.35, `letter-spacing:-0.025em`.
-     - 메타: 28px 아바타, 작성자, `·`, 날짜.
+     - 메타(14px, muted, 아이콘과 함께): 28px 둥근 사각형 아바타(accent 2px 테두리) + 작성자(600), 달력 아이콘 + 날짜(mono 13px), 시계 아이콘 + "약 N분"(`lib/reading.ts`, 공백 제외 500자/분, 최소 1분).
      - 대표 이미지: 높이 360px, radius 14px, `object-fit: cover`. thumbnail이나 cover가 있을 때만 보여준다.
      - 본문 타이포그래피:
        - 문단 17px, line-height 1.85, 블록 간격 20px
@@ -214,11 +217,17 @@ Tailwind v4에서는 `@theme inline`으로 위 변수를 색상 토큰(`bg-surfa
        - 코드 블록: `--code-bg` 배경, padding 24px, radius 12px, 14px, line-height 1.75, 가로 스크롤. shiki 테마는 github-dark 계열
        - 목록: padding-left 22px, 항목 간격 8px
        - 콜아웃: accent-soft 배경, info 아이콘(accent-text), padding `20px 22px`, radius 12px, 16px
-  3. `PrevNextNav`: 2열 카드. "← 이전 글"(더 오래된 글), "다음 글 →"(더 최근 글). 없으면 "아직 다음 글이 없습니다"처럼 비활성 문구를 보여준다.
-  4. `Comments`: giscus. 테마는 사이트 테마를 따른다.
-- aside 구성:
-  - `TOC`: h2와 h3로 만든다. IntersectionObserver로 현재 섹션을 강조한다(accent-soft 배경, accent-text, 700). 항목 높이 40px.
-  - `RelatedPosts`: 제목은 "{카테고리}의 다른 글". 같은 카테고리의 최신 글 3개(현재 글 제외).
+  3. `PrevNextNav`: 2열 카드. 40px 둥근 사각형 화살표 아이콘(accent-soft) + "이전 글"(더 오래된 글) / "다음 글"(더 최근 글, 오른쪽 정렬, 아이콘 오른쪽) + 제목(16px, 700, hover 때 accent-text). 없으면 soft 아이콘과 muted 글자로 "아직 다음 글이 없습니다"처럼 비활성 문구를 보여준다.
+  4. `Comments`(`id="comments"`): 위젯 카드 안에 제목 "댓글"(말풍선 아이콘)과 giscus. 테마는 사이트 테마를 따른다.
+- aside 구성 (위젯 제목은 목록과 같은 `WidgetTitle`):
+  - `TOC`:
+    - 제목줄: 목록 아이콘 + "목차" + 오른쪽에 읽은 정도 `N%`(mono 12px, accent-text). 아래 4px 진행 막대(soft 바탕, accent 채움). 읽은 정도는 `article`이 화면을 지나간 비율이다.
+    - 항목: h2와 h3로 만든다. 왼쪽 2px 세로선(border) 위에 항목을 두고, h2는 `01`, `02` 번호(mono 12px, muted)와 14px/500, h3는 번호 없이 들여쓰기(42px) 13px.
+    - 현재 섹션: 세로선이 accent, accent-soft 배경, accent-text, 700. 이미 지나간 섹션은 text-2, 아직 안 읽은 섹션은 text-3.
+    - 현재 섹션은 스크롤 위치로 정한다. 화면 위 120px 안으로 들어온 마지막 헤딩이고, 페이지 끝이면 마지막 헤딩이다. 스크롤마다 `requestAnimationFrame`으로 한 번만 계산한다.
+    - 항목이 많으면 목록만 `min(60vh, 560px)` 높이에서 스크롤된다. 항목 높이는 36px 이상.
+    - 아래에 "맨 위로"와 "댓글로"(`#comments`) 버튼(높이 40px, 2열).
+  - `RelatedPosts`: 제목은 "{카테고리}의 다른 글"(폴더 아이콘). 같은 카테고리의 최신 글 3개(현재 글 제외), 제목(14px, 500) + 날짜(mono 12px).
 - `html { scroll-behavior: smooth }`. 헤딩 id는 `rehype-slug`가 만든다. 한글 헤딩도 앵커 id가 제대로 만들어지는지 확인한다.
 
 ---
@@ -497,6 +506,7 @@ NEXT_PUBLIC_GISCUS_CATEGORY_ID=
 - **Comments:** `@giscus/react`. `site.config.ts`의 `giscus`가 `NEXT_PUBLIC_GISCUS_*`를 읽는다. 네 값이 모두 있어야 렌더링하고, 아니면 디자인의 점선 박스 자리에 안내 문구를 보여준다. 테마는 `useTheme().resolvedTheme`.
 - **Toc:** `getPostBySlug`가 만든 목차(`extractToc`, github-slugger)와 렌더된 헤딩 id(rehype-slug)가 같은 슬러거라 한글 헤딩도 일치한다. aside는 `lg` 이상에서 sticky.
 - `generateMetadata`와 OG는 Phase 7에서 했다.
+- **상세 v3 (2026-12-08):** 목차를 IntersectionObserver에서 스크롤 위치 계산으로 바꾸고 읽은 정도, 번호, 세로선, 맨 위로/댓글로 버튼을 넣었다(3.5). 머리 영역에 읽기 시간(`lib/reading.ts`, 테스트 `tests/reading.test.ts`), 이전/다음 글 카드와 댓글·관련 글을 위젯 스타일로 맞췄다. `WidgetTitle`은 `components/common/`으로 옮겨 목록과 같이 쓴다.
 
 ### Phase 6. 갱신
 

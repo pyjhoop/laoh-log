@@ -11,6 +11,10 @@ import { RelatedPosts } from "@/components/post/RelatedPosts";
 import { Toc } from "@/components/post/Toc";
 import { siteConfig } from "@/site.config";
 import { getAdjacentPosts, getAllPosts, getPostBySlug, getRelatedPosts } from "@/lib/notion/posts";
+import { readingMinutes } from "@/lib/reading";
+
+const ARTICLE_ID = "post-article";
+const COMMENTS_ID = "comments";
 
 // 빌드 때 Public 글(Post, Page)을 모두 미리 만든다. 새 글은 첫 요청 때 만들어 ISR 캐시에 저장된다.
 // Cache Components에서는 dynamicParams 설정이 없고, 반환값이 비어 있으면 빌드 에러라서 자리표시자를 넣는다.
@@ -63,27 +67,30 @@ export default async function PostPage({ params }: PageProps<"/[slug]">) {
     : [{ prev: null, next: null }, []];
 
   return (
-    <Container className="flex flex-wrap items-start gap-8 pt-10 pb-16">
-      <div className="flex min-w-0 flex-[999_1_640px] flex-col gap-6">
+    <Container className="flex flex-wrap items-start gap-6 pt-8 pb-16">
+      <div className="flex min-w-0 flex-[999_1_640px] flex-col gap-4">
         <Link
           href="/"
-          className="text-text-3 inline-flex min-h-11 items-center gap-1.5 self-start text-[15px]"
+          className="text-text-3 hover:text-accent-text inline-flex min-h-11 items-center gap-1.5 self-start px-1 text-[15px] font-medium transition-colors"
         >
           <ChevronLeft size={18} aria-hidden />
           목록으로
         </Link>
 
-        <article className="bg-surface border-border flex flex-col gap-7 rounded-[20px] border px-[clamp(24px,6vw,72px)] py-14">
-          <PostHeader post={post} />
+        <article
+          id={ARTICLE_ID}
+          className="bg-surface border-border flex flex-col gap-7 rounded-[20px] border px-[clamp(24px,6vw,72px)] pt-12 pb-14"
+        >
+          <PostHeader post={post} minutes={readingMinutes(post.markdown)} />
           <Markdown markdown={post.markdown} />
         </article>
 
         {isPost && <PrevNextNav prev={prev} next={next} />}
-        <Comments />
+        <Comments id={COMMENTS_ID} />
       </div>
 
-      <aside className="flex min-w-0 flex-[1_1_260px] flex-col gap-5 pt-[68px] lg:sticky lg:top-6">
-        <Toc items={post.toc} />
+      <aside className="flex min-w-0 flex-[1_1_280px] flex-col gap-4 lg:sticky lg:top-6 lg:pt-[60px]">
+        <Toc items={post.toc} articleId={ARTICLE_ID} commentsId={COMMENTS_ID} />
         {isPost && <RelatedPosts category={post.category} posts={related} />}
       </aside>
     </Container>
